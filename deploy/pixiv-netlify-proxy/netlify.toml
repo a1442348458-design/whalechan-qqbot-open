@@ -1,0 +1,9 @@
+[build]
+  publish = "public"
+
+[template.environment]
+  PROXY_KEY = "Set a random key for Pixiv requests. Save the same value in WhaleChan as proxy_key."
+
+[[edge_functions]]
+  function = "gateway"
+  path = "/*"

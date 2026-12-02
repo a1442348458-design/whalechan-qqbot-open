@@ -1,0 +1,93 @@
+name: whalechan
+
+services:
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDISCLI_AUTH: "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"]
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    image: "${WHALECHAN_BACKEND_IMAGE:?Set WHALECHAN_BACKEND_IMAGE in .env}"
+    restart: unless-stopped
+    extra_hosts:
+      - "napcat-host:host-gateway"
+    environment:
+      ENVIRONMENT: prod
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8001"
+      DEBUG: "false"
+      LOGGER_LEVEL: INFO
+      DATABASE_TYPE: sqlite
+      DATABASE_NAME: /app/data/whalechan.db
+      REDIS_HOST: redis
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"
+      SECRET_KEY: "${SECRET_KEY:?Set SECRET_KEY in .env}"
+      INITIAL_ADMIN_PASSWORD: "${INITIAL_ADMIN_PASSWORD:-}"
+      ALLOWED_HOSTS: '[]'
+      ALLOW_LOCALHOST_HOSTS: "true"
+      OAUTH_ALLOWED_HOSTS: '[]'
+      TRUSTED_PROXY_HOPS: "1"
+      FORWARDED_ALLOW_IPS: "127.0.0.1"
+      CAPTCHA_ENABLE: "${CAPTCHA_ENABLE:-true}"
+      SCHEDULER_ALLOW_CODE_EXEC: "false"
+      QQBOT_ENABLED: "${QQBOT_ENABLED:-false}"
+      QQBOT_OWNER_QQ: "${QQBOT_OWNER_QQ:-0}"
+      QQBOT_AI_PROVIDER: "${QQBOT_AI_PROVIDER:-openai}"
+      MESSAGE_TRANSPORT: onebot
+      MESSAGE_WS_ENABLED: "${MESSAGE_WS_ENABLED:-false}"
+      MESSAGE_WS_URL: "${MESSAGE_WS_URL:-}"
+      MESSAGE_WS_ACCESS_TOKEN: "${MESSAGE_WS_ACCESS_TOKEN:-}"
+      MESSAGE_WS_RECORD_ENABLED: "false"
+      MESSAGE_WS_LOG_MESSAGES: "false"
+      OPENAI_BASE_URL: "${OPENAI_BASE_URL:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-}"
+    volumes:
+      - app_data:/app/data
+      - uploads:/app/static/upload
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import json, urllib.request;
+          response = urllib.request.urlopen("http://127.0.0.1:8001/api/v1/monitor/health/check", timeout=4);
+          status = json.load(response)["data"];
+          raise SystemExit(not (status["db_status"] == status["redis_status"] == 1))
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+
+  web:
+    image: "${WHALECHAN_WEB_IMAGE:?Set WHALECHAN_WEB_IMAGE in .env}"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WHALECHAN_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  app_data:
+  uploads:
+  redis_data:

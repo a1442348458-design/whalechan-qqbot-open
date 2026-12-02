@@ -1,0 +1,232 @@
+{
+  "name": "Q版鲸鱼娘日常情绪",
+  "version": 1,
+  "emojis": [
+    {
+      "file": "whale_v1_happy.png",
+      "meaning": "开心",
+      "tags": [
+        "打招呼",
+        "你好",
+        "欢迎",
+        "早安",
+        "高兴",
+        "快乐",
+        "好耶"
+      ],
+      "source": "upload",
+      "sha256": "4c66bf1f4f66a9f4944d057e0483f4cbcaae5d7ce1dd3955e950ba46ddfcdaa6"
+    },
+    {
+      "file": "whale_v1_laugh.png",
+      "meaning": "大笑",
+      "tags": [
+        "哈哈",
+        "笑死",
+        "好笑",
+        "乐",
+        "绷不住",
+        "捧腹"
+      ],
+      "source": "upload",
+      "sha256": "34f754575f02b5bce836d75d1f045e4ad60cf2378033c31947b1c6b278f5427f"
+    },
+    {
+      "file": "whale_v1_pout.png",
+      "meaning": "委屈",
+      "tags": [
+        "可怜",
+        "呜呜",
+        "求哄",
+        "受委屈",
+        "想哭",
+        "小情绪"
+      ],
+      "source": "upload",
+      "sha256": "2377d6ac330c1067ff64aeb1350790c128267aa59fe4db43e72ef6c79728c154"
+    },
+    {
+      "file": "whale_v1_cry.png",
+      "meaning": "哭泣",
+      "tags": [
+        "大哭",
+        "难过",
+        "伤心",
+        "泪奔",
+        "悲伤",
+        "崩溃"
+      ],
+      "source": "upload",
+      "sha256": "bb2e3886dd747d9f5210659793902c25968d7dd29b06cc0ca2f6d8f8090348db"
+    },
+    {
+      "file": "whale_v1_angry.png",
+      "meaning": "生气",
+      "tags": [
+        "炸毛",
+        "气鼓鼓",
+        "不服",
+        "哼",
+        "愤怒",
+        "被调侃"
+      ],
+      "source": "upload",
+      "sha256": "f03286c1405a9de73533a24ce4a68f12a8f749d2e4c9b16d07b6d6a246a43f04"
+    },
+    {
+      "file": "whale_v1_confused.png",
+      "meaning": "疑惑",
+      "tags": [
+        "问号",
+        "疑问",
+        "没听懂",
+        "不理解",
+        "什么",
+        "好奇"
+      ],
+      "source": "upload",
+      "sha256": "195ccda45badf000e7d6e847cb52f944f229c3d584db30a62c4e3889f9b153b5"
+    },
+    {
+      "file": "whale_v1_speechless.png",
+      "meaning": "无语",
+      "tags": [
+        "汗颜",
+        "离谱",
+        "吐槽",
+        "无奈",
+        "尴尬",
+        "扶额"
+      ],
+      "source": "upload",
+      "sha256": "b88d08504867583f644e456e2777c68ffd7bf49b616a5f953df31286cfc45528"
+    },
+    {
+      "file": "whale_v1_shy.png",
+      "meaning": "害羞",
+      "tags": [
+        "脸红",
+        "不好意思",
+        "被夸",
+        "腼腆",
+        "羞涩",
+        "傲娇"
+      ],
+      "source": "upload",
+      "sha256": "7ba936f0a30b25f1937f11f71da3b48db96f82e9dc751551832c9c63b43f4aaf"
+    },
+    {
+      "file": "whale_v1_love.png",
+      "meaning": "喜欢",
+      "tags": [
+        "爱你",
+        "比心",
+        "爱心",
+        "心动",
+        "喜欢你",
+        "表白"
+      ],
+      "source": "upload",
+      "sha256": "23003b007044e7bb3f71ae6c43e0f455317d702c74e8911ed1fdabd938319550"
+    },
+    {
+      "file": "whale_v1_hug.png",
+      "meaning": "抱抱",
+      "tags": [
+        "安慰",
+        "拥抱",
+        "贴贴",
+        "摸摸",
+        "别难过",
+        "陪伴"
+      ],
+      "source": "upload",
+      "sha256": "dd1391dac793f42ad2221cbdfd4734247fe1a0be2eea110c468a9d8d9de8f98f"
+    },
+    {
+      "file": "whale_v1_cheer.png",
+      "meaning": "加油",
+      "tags": [
+        "鼓励",
+        "支持",
+        "你可以的",
+        "冲鸭",
+        "打气",
+        "努力"
+      ],
+      "source": "upload",
+      "sha256": "25cf499a87fe22f4595ca067e7f421d9a2d7ac7a5a8079a3ac5fb33666964260"
+    },
+    {
+      "file": "whale_v1_thanks.png",
+      "meaning": "谢谢",
+      "tags": [
+        "感谢",
+        "感激",
+        "多谢",
+        "辛苦了",
+        "鞠躬",
+        "谢啦"
+      ],
+      "source": "upload",
+      "sha256": "d8f4041657f074e52ce8cb5eda93fc0e6c06861274b3ba57b1538b0cdda21764"
+    },
+    {
+      "file": "whale_v1_okay.png",
+      "meaning": "收到",
+      "tags": [
+        "好的",
+        "好哒",
+        "明白",
+        "了解",
+        "没问题",
+        "答应",
+        "OK"
+      ],
+      "source": "upload",
+      "sha256": "a266054a9cd5752bf131658a4ab5bef38de17eefdda2266bef85ef94d48d5241"
+    },
+    {
+      "file": "whale_v1_sleepy.png",
+      "meaning": "晚安",
+      "tags": [
+        "困了",
+        "睡觉",
+        "犯困",
+        "打哈欠",
+        "休息",
+        "想睡"
+      ],
+      "source": "upload",
+      "sha256": "efafe7545cfae642edef05e3a4a61c300623e5500c386ec045688e13bcd22739"
+    },
+    {
+      "file": "whale_v1_hungry.png",
+      "meaning": "干饭",
+      "tags": [
+        "饿了",
+        "吃饭",
+        "米饭",
+        "开饭",
+        "好吃",
+        "饭点"
+      ],
+      "source": "upload",
+      "sha256": "e8164de1f0fe065b7e8cfc99ca9f620ccbb65d00ee1fcb884d48eec47325fb81"
+    },
+    {
+      "file": "whale_v1_smug.png",
+      "meaning": "得意",
+      "tags": [
+        "骄傲",
+        "小得意",
+        "本鱼厉害",
+        "邀功",
+        "自豪",
+        "嘚瑟"
+      ],
+      "source": "upload",
+      "sha256": "9e0c800125ac27875a524ac2c54f33982e777e027c3313433087be712d90cc34"
+    }
+  ]
+}

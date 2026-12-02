@@ -1,0 +1,108 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+.vscode
+.idea
+.DS_Store
+*.log
+*.local
+
+*.egg
+*.egg-info
+dist
+build
+# 例外：frontend/web/build 是 Vite 构建插件的源码目录（banner.ts / vitePluginStart.ts），并非构建产物，需要入库
+!frontend/web/build/
+eggs
+.eggs
+*.manifest
+*.spec
+pip-log.txt
+pip-delete-this-directory.txt
+.Python
+
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+.tox
+.nox
+coverage.xml
+*.cover
+.hypothesis
+.pytype
+cython_debug
+
+venv
+.venv
+
+node_modules
+.npm
+.pnpm-store
+.pnpm-debug.log
+
+backend/logs
+backend/*.db
+backend/data/steam/
+backend/data/deer_calendar/
+# 用户上传目录，禁止入库
+backend/static/upload/
+backend/env/.env.*
+!backend/env/.env.example
+
+docker/.env
+docker/release/.env
+docker/release/plugins/
+docker/release/backups/
+docker/nginx/app/dist
+docker/nginx/docs/dist
+docker/nginx/web/dist
+docker/nginx/ssl/*
+!docker/nginx/ssl/.gitkeep
+
+frontend/web/.env.*
+!frontend/web/.env.development
+!frontend/web/.env.production.example
+
+# frontend/docs/*
+!frontend/docs/.gitkeep
+
+# frontend/app/*
+!frontend/app/.gitkeep
+
+.plan
+CLAUDE.md
+AGENTS.md
+.codebuddy
+.agent
+# 项目共享技能位于 .agents/skills/，随仓库入库
+# 旧代理目录已迁移，不再加入新的本地日志或缓存
+.workbuddy/
+.workbuddy-ai/
+# AgentTeams 协作运行期状态（本地，不入库）
+.agent-teams/
+
+# 部署打包产物（单文件超 Gitee 100MB 限制，可由 deploy-update.sh 随时重新生成）
+deploy/upload/
+deploy/pixiv-netlify-proxy/.netlify/
+deploy/pixiv-netlify-proxy.zip
+frontend/web/dist_old_*/
+# 部署脚本专用的 SSH 主机密钥记录（按机器生成，不入库）
+deploy/known_hosts
+deploy/fa_deploy
+deploy/fa_deploy*.pub
+
+# 现有实例的内部审计记录
+/AUDIT-REPORT.md
+/backend/audit-*.md
+/docker/audit-*.md
+/frontend/audit-*.md
+# Petpet 后台维护的含义覆盖值（运行数据）
+backend/data/petpet/
+backend/data/backups/
+backend/data/deepseek_balance/
+backend/data/meme_archive/

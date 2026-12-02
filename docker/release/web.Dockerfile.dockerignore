@@ -1,0 +1,14 @@
+**
+!frontend/
+!frontend/web/
+!frontend/web/**
+frontend/web/node_modules
+frontend/web/dist
+frontend/web/dist_old_*
+frontend/web/.env*
+!frontend/web/.env
+frontend/web/**/*.local
+frontend/web/**/*.log
+!docker/
+!docker/release/
+!docker/release/nginx.conf

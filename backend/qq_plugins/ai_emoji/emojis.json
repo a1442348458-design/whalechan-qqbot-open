@@ -1,0 +1,214 @@
+{
+  "emojis": [
+    {
+      "file": "whale_v1_happy.png",
+      "meaning": "开心",
+      "tags": [
+        "打招呼",
+        "你好",
+        "欢迎",
+        "早安",
+        "高兴",
+        "快乐",
+        "好耶"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_laugh.png",
+      "meaning": "大笑",
+      "tags": [
+        "哈哈",
+        "笑死",
+        "好笑",
+        "乐",
+        "绷不住",
+        "捧腹"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_pout.png",
+      "meaning": "委屈",
+      "tags": [
+        "可怜",
+        "呜呜",
+        "求哄",
+        "受委屈",
+        "想哭",
+        "小情绪"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_cry.png",
+      "meaning": "哭泣",
+      "tags": [
+        "大哭",
+        "难过",
+        "伤心",
+        "泪奔",
+        "悲伤",
+        "崩溃"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_angry.png",
+      "meaning": "生气",
+      "tags": [
+        "炸毛",
+        "气鼓鼓",
+        "不服",
+        "哼",
+        "愤怒",
+        "被调侃"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_confused.png",
+      "meaning": "疑惑",
+      "tags": [
+        "问号",
+        "疑问",
+        "没听懂",
+        "不理解",
+        "什么",
+        "好奇"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_speechless.png",
+      "meaning": "无语",
+      "tags": [
+        "汗颜",
+        "离谱",
+        "吐槽",
+        "无奈",
+        "尴尬",
+        "扶额"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_shy.png",
+      "meaning": "害羞",
+      "tags": [
+        "脸红",
+        "不好意思",
+        "被夸",
+        "腼腆",
+        "羞涩",
+        "傲娇"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_love.png",
+      "meaning": "喜欢",
+      "tags": [
+        "爱你",
+        "比心",
+        "爱心",
+        "心动",
+        "喜欢你",
+        "表白"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_hug.png",
+      "meaning": "抱抱",
+      "tags": [
+        "安慰",
+        "拥抱",
+        "贴贴",
+        "摸摸",
+        "别难过",
+        "陪伴"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_cheer.png",
+      "meaning": "加油",
+      "tags": [
+        "鼓励",
+        "支持",
+        "你可以的",
+        "冲鸭",
+        "打气",
+        "努力"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_thanks.png",
+      "meaning": "谢谢",
+      "tags": [
+        "感谢",
+        "感激",
+        "多谢",
+        "辛苦了",
+        "鞠躬",
+        "谢啦"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_okay.png",
+      "meaning": "收到",
+      "tags": [
+        "好的",
+        "好哒",
+        "明白",
+        "了解",
+        "没问题",
+        "答应",
+        "OK"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_sleepy.png",
+      "meaning": "晚安",
+      "tags": [
+        "困了",
+        "睡觉",
+        "犯困",
+        "打哈欠",
+        "休息",
+        "想睡"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_hungry.png",
+      "meaning": "干饭",
+      "tags": [
+        "饿了",
+        "吃饭",
+        "米饭",
+        "开饭",
+        "好吃",
+        "饭点"
+      ],
+      "source": "upload"
+    },
+    {
+      "file": "whale_v1_smug.png",
+      "meaning": "得意",
+      "tags": [
+        "骄傲",
+        "小得意",
+        "本鱼厉害",
+        "邀功",
+        "自豪",
+        "嘚瑟"
+      ],
+      "source": "upload"
+    }
+  ]
+}

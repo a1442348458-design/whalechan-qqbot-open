@@ -1,0 +1,8 @@
+services:
+  backend:
+    volumes:
+      - type: bind
+        source: ./plugins
+        target: /app/qq_plugins
+        bind:
+          create_host_path: false

@@ -1,0 +1,8 @@
+# 见 docs/PLUGIN_ARCHITECTURE.md
+
+name = "message"
+title = "处理QQ的消息"
+version = "1.0.0"
+description = ""
+optional = true
+tags = ["websocket"]

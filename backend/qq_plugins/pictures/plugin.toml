@@ -1,0 +1,8 @@
+name = "pictures"
+title = "我要图图"
+version = "1.7.0"
+description = "按标签搜索插画，默认一次 3 张；无标签时从黑丝、白丝、女仆、银发等40个穿搭、发色、发型及配饰标签中随机抽取一个搜索并限定女性角色，默认包含AI作品；Pixiv默认收藏数大于100、短边768/长边1024、排除漫画/草稿，高收藏加权随机。最多20张，统一以 PDF 发送，打开密码为 1。令牌自动刷新；凭证为 backend/env/pixiv.local，未配置时兼容旧Lolicon图源。"
+help = "发「我要图图」找插画（含AI作品），默认3张，最多20张，发送 PDF（密码 1），如「我要图图 20 银发」"
+enabled = true
+as_tool = true
+show_in_help = true

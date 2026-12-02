@@ -1,0 +1,9 @@
+# 通用头像表情包插件元数据
+name = "petpet"
+title = "头像表情包"
+version = "2.2.0"
+description = "通用头像表情包引擎（基于 Dituon/petpet 声明式素材）：解析 data.json 生成摸头、亲亲、膜拜等表情（@某人 / QQ号 / 自己；头像经 QQ 头像 URL 直取）；随机pet从本群最近100条消息中近24小时活跃用户去重后随机选头像，排除机器人，再随机选择头像模板制作表情。"
+help = "用你或群友的头像做表情包；随机pet随机挑选活跃群友和表情"
+author = "whale-chan"
+enabled = true      # 默认启用
+as_tool = true      # 可作为 AI 工具（LangChain）

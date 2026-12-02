@@ -1,0 +1,9 @@
+# 伪造聊天记录插件元数据
+name = "fake_message"
+title = "伪造聊天记录"
+version = "1.0.0"
+description = "把多条消息打包成「聊天记录」（合并转发）形式发送，可伪造群聊对话"
+author = ""
+enabled = true      # 默认启用
+as_tool = true      # 可被 AI 作为工具调用（fake_chat_record）
+show_in_help = false  # 不在帮助图中展示（伪造聊天记录属管理/私用功能，对普通群成员无用）

@@ -1,0 +1,10 @@
+services:
+  backend:
+    build:
+      context: ../..
+      dockerfile: docker/release/backend.Dockerfile
+
+  web:
+    build:
+      context: ../..
+      dockerfile: docker/release/web.Dockerfile

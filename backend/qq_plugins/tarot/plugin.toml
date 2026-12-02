@@ -1,0 +1,9 @@
+# 塔罗牌占卜插件元数据
+name = "tarot"
+title = "塔罗牌占卜"
+version = "1.0.0"
+description = "抽取韦特塔罗牌（随机正/逆位）并生成「牌面 + 解读」合成图发送"
+help = "随机抽一张塔罗牌，附上正逆位解读"
+author = ""
+enabled = true      # 默认启用
+as_tool = true      # 可被 AI 作为工具调用（draw_tarot）

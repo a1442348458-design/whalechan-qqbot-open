@@ -1,0 +1,10 @@
+# AI 表情包回复插件元数据
+name = "ai_emoji"
+title = "AI 表情包回复"
+version = "1.0.0"
+description = "AI 根据对话情绪智能发送表情包图片，图片与含义可在后台「表情包」页维护"
+help = "根据聊天情绪，自动发一张应景的表情包"
+author = ""
+enabled = true      # 默认启用
+as_tool = true      # 可被 AI 作为工具调用（send_emoji / list_emoji_emotions）
+show_in_help = false  # 不在帮助图中展示（供 AI 在对话中智能发图，普通用户无需手动触发）

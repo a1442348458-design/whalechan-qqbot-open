@@ -1,0 +1,20 @@
+Tool: built-in ImageGen. Opaque 1536x1024 landscape scene.
+Reference: backend/app/modules/qqbot/core/assets/whale_girl.png
+
+Match the original WhaleChan character identity, refined anime linework, detailed fabric,
+luminous cel shading and original 6.5-head body proportions. No chibi proportions.
+Preserve long cobalt-to-cyan hair, blue eyes, fin ears, maid cap, navy dress, white frills,
+gold trim, whale apron and blue whale tail. Character kneels gracefully on the RIGHT,
+shyly smiling, holding a blue begging bowl with exact cream/gold lettering "1￥".
+Her other hand holds the right edge of a large navy-and-gold donation signboard on LEFT.
+The board is a physical prop, straight-on and unrotated, with a large blank white square
+for software to place a real QR code, no hands or decorations overlapping the square.
+Upper-left white speech bubble points to character, left empty for runtime phrase text.
+Soft ocean-themed anime environment; character and board share physical space and light.
+One integrated illustration rather than separate stacked cards. No QR pattern in artwork,
+no text except bowl lettering, no watermark.
+
+Observed final asset coordinates used by renderer:
+QR safe interior: x=180..708, y=334..862.
+Speech lines centered at x=450, y=64/118; payment-purpose caption y=181.
+Keep original asset unchanged; runtime code draws exact QR modules at integer pixel sizes.

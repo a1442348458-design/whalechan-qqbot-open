@@ -1,0 +1,9 @@
+Tool: built-in ImageGen. Opaque 1536x1024 landscape.
+References: donation_scene_v2.png (layout), ai_emoji/images/whale_v1_hungry.png
+and whale_v1_pout.png (character identity and chibi sticker style).
+
+Use case: style-transfer. Edit image 1, the existing 1536x1024 donation scene, using images 2 and 3 as the EXACT character style and identity references. Replace the adult-proportioned character on the RIGHT with the adorable chibi big-headed round-cheeked WhaleChan from the meme stickers: huge sparkling blue eyes, cobalt-to-cyan long wavy hair, fin ears, white maid headpiece, navy frilly dress, whale apron, blue whale tail. About 2.5 heads tall, seated, pleading eagerly for plain white rice with a hopeful pout, holding a simple EMPTY blue-and-white rice bowl. NO currency symbols, NO money, NO lettering on bowl. Render with the same polished clean anime sticker linework and soft cel shading as references 2/3. Simplify the ocean background to pale blue and soft bubbles so character stands out. Preserve image 1 layout precisely: large empty white speech bubble at upper left (x100..790 y25..225), large physical navy signboard on left with straight-on pure white square interior covering x180..708 y334..862 completely unobstructed, so software can insert a real QR code. The character's free hand holds right edge of board. No QR patterns, no text, no logos, no watermarks anywhere. Output opaque 1536x1024 landscape.
+
+Runtime layout: speech lines centered x450 y64/118, rice caption y181.
+Board white interior x180..708 y334..862. Blue Alipay badge outside QR at y349.
+QR safe area x220..668 y434..810; payment-purpose caption centered x444 y819.

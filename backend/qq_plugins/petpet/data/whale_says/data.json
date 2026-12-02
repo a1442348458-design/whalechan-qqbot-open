@@ -1,0 +1,19 @@
+{
+  "type": "IMG",
+  "textOnly": true,
+  "registerKeyword": false,
+  "avatar": [],
+  "text": [{
+    "text": "$txt1[你要不要听听自己在说什么]",
+    "box": [145, 180, 488, 238],
+    "pos": [389, 180, 488],
+    "size": 88,
+    "font": "MiSans-Bold.ttf",
+    "color": "#25264f",
+    "align": "CENTER",
+    "wrap": "BREAK",
+    "greedy": true
+  }],
+  "alias": ["鲸鱼说"],
+  "inRandomList": false
+}

@@ -1,0 +1,7 @@
+name = "ai_emoji_collect"
+title = "AI 表情包收集"
+version = "1.1.1"
+description = "仅在用户明确@机器人要求加入表情包时，视觉识别含义、语气和使用场景后收藏；低置信度或相似图片需后台确认。普通群图片不自动入库。"
+enabled = false
+as_tool = false
+show_in_help = false

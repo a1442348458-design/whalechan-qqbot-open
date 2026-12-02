@@ -1,0 +1,9 @@
+# 群聊日报插件元数据
+name = "group_report"
+title = "群聊日报"
+version = "1.2.0"
+description = "生成日报/周报卡片图（数据优先取 NapCat 历史接口、可回溯启用前的消息，本地记录兜底；活跃榜/头衔/词云/时段分布/AI 点评）"
+help = "统计一天/一周的群消息，生成活跃榜和词云；私聊用 #日报 群号 或 #周报 群号"
+author = ""
+enabled = true      # 默认启用
+as_tool = true      # 提供 group_report AI 工具（对话中可让 AI 总结本群）

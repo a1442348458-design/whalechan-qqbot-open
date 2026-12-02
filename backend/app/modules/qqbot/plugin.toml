@@ -1,0 +1,8 @@
+# 见 docs/PLUGIN_ARCHITECTURE.md
+
+name = "qqbot"
+title = "QQ机器人（插件系统 + AI 聊天）"
+version = "1.0.0"
+description = "QQ 机器人插件框架：命令调用 + LangChain 工具 + @触发 AI 聊天"
+optional = true
+tags = ["message", "ai"]

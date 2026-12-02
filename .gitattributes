@@ -1,0 +1,5 @@
+docker/release/start.sh text eol=lf
+docker/release/.env.example text eol=lf
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

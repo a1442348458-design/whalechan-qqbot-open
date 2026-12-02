@@ -1,0 +1,8 @@
+name = "deepseek_balance"
+title = "DeepSeek 余额"
+version = "1.4.0"
+description = "查询 DeepSeek 官方线路余额及平台真实消费；消费查询需 DEEPSEEK_PLATFORM_TOKEN 登录凭据"
+help = "查余额和消费，给大肥鱼喂一碗大白饭"
+enabled = true
+as_tool = true
+show_in_help = true

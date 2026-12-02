@@ -1,0 +1,9 @@
+name = "image_transform"
+title = "图片风格转换"
+version = "1.3.0"
+description = "用配置的图生图 API 处理当前消息或被引用消息中的图片。"
+help = "带图或回复原图，生成手办、真人 Cosplay 照片、毛绒玩偶、角色设定图或像素画。"
+enabled = true
+as_tool = true
+show_in_help = true
+help_priority = 10

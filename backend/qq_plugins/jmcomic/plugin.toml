@@ -1,0 +1,8 @@
+name = "jmcomic"
+title = "JM 漫画"
+version = "1.0.0"
+description = "通过 jmcomic 生成搜索、排行、试读和章节 PDF"
+help = "搜 JM 漫画、看排行、验车或下载 PDF"
+enabled = true
+as_tool = true
+show_in_help = false

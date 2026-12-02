@@ -1,0 +1,8 @@
+# AI 概率自动回复插件元数据
+name = "ai_auto_reply"
+title = "AI 概率自动回复"
+version = "1.1.0"
+description = "群聊未被 @ 的消息按概率触发 AI 自动回复；概率在「机器人管理」页配置（默认 5%），可经插件黑白名单控制生效范围"
+author = ""
+enabled = true      # 默认启用
+as_tool = false     # 无 AI 工具，仅消息兜底

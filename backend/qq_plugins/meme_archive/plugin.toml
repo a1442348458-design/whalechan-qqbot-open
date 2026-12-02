@@ -1,0 +1,9 @@
+name = "meme_archive"
+title = "吊图"
+version = "1.0.0"
+description = "从后台吊图收藏随机选择一张原图，回复到请求所在的 QQ 会话。"
+help = "想看吊图时，随机发你一张。"
+author = ""
+enabled = true
+as_tool = true
+show_in_help = true

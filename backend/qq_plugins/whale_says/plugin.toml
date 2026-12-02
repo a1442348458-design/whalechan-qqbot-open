@@ -1,0 +1,9 @@
+name = "whale_says"
+title = "鲸鱼说"
+version = "1.0.1"
+description = "独立鲸鱼说填字表情工具：无语、吐槽、嘲讽或较强语气回怼时，将自拟文字填入鲸鱼娘气泡，自动换行缩放，不需要头像。"
+help = "让鲸鱼替你说句话，做一张无语吐槽表情"
+author = "whale-chan"
+enabled = true
+as_tool = true
+show_in_help = true

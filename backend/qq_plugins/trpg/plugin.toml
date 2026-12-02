@@ -1,0 +1,9 @@
+# TRPG 跑团插件元数据
+name = "trpg"
+title = "TRPG 跑团"
+version = "1.0.0"
+description = "AI 主持的群聊/私聊跑团：剧本管理、角色卡、骰子检定、AI DM 叙事推进（规则系统 D&D5e / COC7e / 自定义）"
+help = "群聊多人或私聊单人跑团：AI 当主持人讲故事、判定骰子；发 #跑团帮助 看玩法，可自建剧本"
+author = "whale-chan"
+enabled = true      # 默认启用
+as_tool = true      # 可被 AI 作为工具调用（dice_roll 等）

@@ -1,0 +1,16 @@
+Tool: built-in ImageGen (transparent PNG)
+Reference: backend/app/modules/qqbot/core/assets/whale_girl.png
+
+Final prompt:
+Create a transparent cute donation-poster illustration based on WhaleChan's original design.
+Petite, slim, delicate kawaii anime chibi girl, about 3.5 heads tall, smaller oval face,
+slender torso, small hands and feet, lightly folded knees sitting politely to one side.
+Preserve long cobalt-to-cyan hair, blue eyes, fin-like ears, navy and white frilly maid
+outfit and whale tail. She gently holds a small blue begging bowl with both hands in
+front of her waist, looking up with a shy hopeful smile and subtle blush.
+Print exact playful cream-white and gold lettering "1￥" on the front of the bowl.
+Clean polished anime sticker illustration, fine linework, luminous soft cel shading.
+Full character visible, generous margins, genuinely transparent background.
+No QR code, no other text, no watermark. Avoid a wide round or chubby silhouette.
+
+The real payment QR and the fixed-pool Chinese phrase are composed by poster.py at runtime.

@@ -1,0 +1,8 @@
+name = "emoji_kitchen"
+title = "Emoji 双拼"
+version = "1.0.0"
+description = "检测消息中的两个 Emoji，若 Emoji Kitchen 有对应组合则自动发送组合图片"
+help = "两个 Emoji 可以组合时，自动发一张新的组合表情"
+enabled = true
+as_tool = false
+show_in_help = false

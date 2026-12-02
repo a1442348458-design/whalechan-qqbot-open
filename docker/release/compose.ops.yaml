@@ -1,0 +1,28 @@
+services:
+  maintenance:
+    profiles: ["maintenance"]
+    image: "${WHALECHAN_BACKEND_IMAGE:?Set WHALECHAN_BACKEND_IMAGE in .env}"
+    user: "0:0"
+    entrypoint: ["python", "/maintenance.py"]
+    command: ["--help"]
+    volumes:
+      - app_data:/volumes/app_data
+      - uploads:/volumes/uploads
+      - redis_data:/volumes/redis_data
+      - type: bind
+        source: ./maintenance.py
+        target: /maintenance.py
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./.env
+        target: /instance.env
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./backups
+        target: /backups
+        bind:
+          create_host_path: false

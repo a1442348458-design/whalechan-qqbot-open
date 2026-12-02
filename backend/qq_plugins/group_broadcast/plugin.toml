@@ -1,0 +1,7 @@
+name = "group_broadcast"
+title = "群消息群发"
+version = "1.1.0"
+description = "从后台「群发消息」页向全部或指定群聊发送文本、图片或图文消息，支持发送间隔、进度、取消和逐群结果"
+enabled = true
+as_tool = false
+show_in_help = false

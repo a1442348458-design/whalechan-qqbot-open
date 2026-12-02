@@ -1,0 +1,7 @@
+name = "steam"
+title = "Steam 查价与优惠提醒"
+version = "1.0.0"
+description = "国区 Steam 查价、ITAD 本店历史低价、目标价格订阅、个人关注列表、GamerPower 喜加一；后台可管理配置与推送记录。"
+help = "查游戏价格、关注降价与史低、查看和订阅 Steam 免费游戏活动"
+enabled = true
+as_tool = true
