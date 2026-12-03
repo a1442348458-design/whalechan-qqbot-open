@@ -9,7 +9,7 @@
       └─ 其他文本
            ├─ 群聊：必须 @机器人 才触发 AI 聊天
            └─ 私聊：直接触发 AI 聊天
-                └─ LangChain Agent（插件 tools）→ 回复
+                └─ LangChain Agent（内置工具 / 插件工具）→ 回复
 
 机器人入群（notice.group_increase / request.group.invite）
   └─ 入群审核（join_review）→ 私聊通知主人 → #同意进群 / #拒绝进群 / #待审群
@@ -145,6 +145,17 @@ class _BuiltinTools(ConversationReadTools, AccessTools, PluginManageTools):
         except Exception:
             return "查询群成员失败，请稍后重试或直接 @ 目标；不要改用发言者"
         return json.dumps({"matches": matches[:10], "total": len(matches), "ambiguous": len(matches) > 1}, ensure_ascii=False)
+
+    @ai_tool(
+        name="get_project_links",
+        description="查询 WhaleChan QQ Bot 的公开源码仓库（Gitee、GitHub）及部署包下载页。只返回链接，不发送消息。",
+    )
+    async def get_project_links(self) -> str:
+        return json.dumps({
+            "gitee_source": "https://gitee.com/asdnasda/whalechan-qqbot-open",
+            "github_source": "https://github.com/a1442348458-design/whalechan-qqbot-open",
+            "release_downloads": "https://github.com/a1442348458-design/whalechan-releases/releases",
+        })
 
     @ai_tool(
         name="show_help",
@@ -1025,9 +1036,12 @@ class QqBotService:
         供 ``QqBotAiChat`` 的 tool_provider 使用；返回 ``[(宿主, 工具名, 方法, 声明), ...]``，
         宿主提供 ``meta.name`` 供工具名消歧与名单守卫。
         """
-        tools: list[tuple[Any, str, Callable, Any]] = list(self.plugins.collect_enabled_tools())
-        for tool_name, (spec, method) in collect_ai_tool_methods(self._builtin).items():
-            tools.append((self._builtin, tool_name, method, spec))
+        # 内置工具先注册；同名插件工具由 Agent 包装层添加插件名前缀。
+        tools = [
+            (self._builtin, tool_name, method, spec)
+            for tool_name, (spec, method) in collect_ai_tool_methods(self._builtin).items()
+        ]
+        tools.extend(self.plugins.collect_enabled_tools())
         return tools
 
     async def fetch_plugin_states(self) -> dict[str, tuple[bool, bool]]:
