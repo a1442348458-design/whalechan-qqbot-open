@@ -270,7 +270,7 @@ async def test_private_collection_tool_saves_only_explicit_requested_image(bot, 
     ctx = AiToolContext(host=bot, message=msg, conversation_key="private:111")
     await collector.on_message(ctx)
     bot.get_ai_runtime_config = AsyncMock(return_value={})
-    collector._save = AsyncMock(return_value={"status": "ready", "meaning": "开心"})
+    collector._save = AsyncMock(return_value=({"status": "ready", "meaning": "开心", "image_md5": "a" * 32}, False))
     token = set_ai_tool_context(ctx)
     try:
         result = await collector.collect_emoji()

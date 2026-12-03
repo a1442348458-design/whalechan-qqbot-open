@@ -46,6 +46,9 @@ async def upload_emoji_controller(
     file: Annotated[UploadFile, File(description="表情包图片")],
 ) -> JSONResponse:
     result = await EmojiService.instance().upload_image(file)
+    if result["already_exists"]:
+        return SuccessResponse(data=result, msg="图库已有完全相同的图片，未重复上传")
+
     from app.core.logger import logger
     from app.modules.qqbot.core.service import QqBotService
 

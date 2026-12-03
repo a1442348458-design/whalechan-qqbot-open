@@ -88,6 +88,9 @@
           <div class="mb-2 truncate text-xs text-gray-400" :title="current.file">
             {{ current.file }}
           </div>
+          <div v-if="current.image_md5" class="mb-2 break-all text-xs text-gray-500">
+            MD5：<code>{{ current.image_md5 }}</code>
+          </div>
           <ElForm label-width="64px" label-suffix=":">
             <ElFormItem label="含义">
               <ElInput
@@ -196,7 +199,7 @@ const searchItems: SearchFormItem[] = [
     label: "关键词",
     key: "keyword",
     type: "input",
-    placeholder: "含义 / 标签 / 场景 / 图中文字",
+    placeholder: "含义 / 标签 / 场景 / 图中文字 / MD5",
     props: { clearable: true },
     span: 6,
   },

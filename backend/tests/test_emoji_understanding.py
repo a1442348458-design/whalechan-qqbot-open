@@ -1,6 +1,7 @@
 """明确请求授权、视觉语义入库、待确认隔离以及精确选图的完整回归。"""
 
 import asyncio
+import hashlib
 import io
 import json
 from contextlib import suppress
@@ -70,13 +71,18 @@ def setup_gallery(tmp_path, monkeypatch):
     ("收藏这个表情包", True, True), ("帮我加入这个表情包", True, True),
     ("把这个表情包存起来", True, True), ("这个表情收藏一下", True, True),
     ("你把这张图片保存一下", True, True), ("收藏一下", True, True),
+    ("以后使用这个表情包", True, True), ("你下次就用这张吧", True, True),
+    ("请把这个表情包留着以后用", True, True), ("以后用这张", False, False),
+    ("我以后用这个表情包", True, False), ("以后别用这个表情包", True, False),
+    ("他说以后用这个表情包", True, False), ("以后用这个方案", True, False),
+    ("现在发个表情包", True, False), ("以后就用这个", True, True),
 ])
 def test_explicit_human_request_gate(text, at, allowed):
     assert is_collection_request(message(text, at)) is allowed
 
 
-@pytest.mark.parametrize("allowed", [False, True])
-async def test_raw_frames_reach_real_tool_with_hard_authorization(setup_gallery, allowed):
+@pytest.mark.parametrize("scenario", ["ordinary", "attached", "recent", "quoted", "ambiguous", "missing", "disabled"])
+async def test_raw_frames_reach_real_tool_with_hard_authorization(setup_gallery, scenario):
     collector, host, service, model, requests = setup_gallery
     bot = QqBotService()
     bot._started = True
@@ -84,30 +90,59 @@ async def test_raw_frames_reach_real_tool_with_hard_authorization(setup_gallery,
     bot._reply = AsyncMock()
     bot.send_text = AsyncMock()
     bot.plugins.list_plugins = lambda: [SimpleNamespace(enabled=True, instance=collector, meta=collector.meta)]
+    bot.send_segments = AsyncMock()
+    bot.plugins.get = lambda name: SimpleNamespace(
+        enabled=True, as_tool=scenario != "disabled", tools={"collect_emoji": (None, collector.collect_emoji)}
+    ) if name == "ai_emoji_collect" else None
     results = []
+
     async def chat(*args, **kwargs):
         results.append(await collector.collect_emoji())
         return "处理完成"
-    bot.ai.chat = chat
-    incoming = message("收藏这个表情包" if allowed else "看看这张图")
+
+    bot.ai.chat = AsyncMock(side_effect=chat)
+    text = {"ordinary": "看看这张图", "attached": "以后就用这个"}.get(scenario, "以后使用这个表情包")
+    incoming = message(text, image=scenario in {"ordinary", "attached", "ambiguous"}, message_id=90,
+                       reply=80 if scenario == "quoted" else None)
+    if scenario == "ambiguous":
+        incoming.message.append(MessageSegment("image", {"url": "https://gchat.qpic.cn/other.png"}))
+    if scenario in {"recent", "quoted"}:
+        source = message(at=False, message_id=80, user=222 if scenario == "quoted" else 111)
+        source.message[-1].data["url"] = "https://gchat.qpic.cn/wanted.png"
+        distraction = message(at=False, message_id=81, user=333)
+    else:
+        source = distraction = None
     transport = MessageWebSocketService()
     transport.dispatcher.register("group", bot._on_message)
     worker = asyncio.create_task(transport._consume_loop())
     try:
-        await transport._on_raw(json.dumps(incoming.to_dict()))
-        await asyncio.wait_for(transport._queue.join(), timeout=5)
+        for item in (source, distraction, incoming):
+            if item is not None:
+                await transport._on_raw(json.dumps(item.to_dict()))
+                await asyncio.wait_for(transport._queue.join(), timeout=5)
     finally:
         worker.cancel()
         with suppress(asyncio.CancelledError):
             await worker
-    assert len(requests) == 1 + int(allowed)  # 普通看图一次；明确收藏时工具再下载原图入库。
-    assert model.ainvoke.await_count == int(allowed)
+    expected_url = {"ordinary": "test", "attached": "test", "recent": "wanted", "quoted": "wanted"}.get(scenario)
+    assert requests == ([f"https://gchat.qpic.cn/{expected_url}.png"] if expected_url else [])
+    collected = scenario in {"attached", "recent", "quoted"}
+    assert model.ainvoke.await_count == int(collected)
     rows = (await service.list_emojis())["emojis"]
-    assert len(rows) == int(allowed)
-    if allowed:
-        assert rows[0]["tone"] == "反讽" and rows[0]["status"] == "ready"
-        assert rows[0]["meaning"] != "真诚夸奖"
-        assert "已收藏" in results[0]
+    assert len(rows) == int(collected)
+    bot.send_segments.assert_not_awaited()
+    if scenario == "ordinary":
+        bot.ai.chat.assert_awaited_once()
+        assert "需要用户明确要求" in results[0]
+    else:
+        bot.ai.chat.assert_not_awaited()
+        reply = bot._reply.await_args.args[1]
+        if collected:
+            assert rows[0]["tone"] == "反讽" and rows[0]["status"] == "ready"
+            assert rows[0]["meaning"] != "真诚夸奖"
+            assert "已收藏" in reply
+        else:
+            assert {"ambiguous": "多张候选", "missing": "请用户带图或引用", "disabled": "未开启"}[scenario] in reply
 
 
 async def test_recent_request_reply_scope_dedup_and_pending_isolation(setup_gallery):
@@ -130,10 +165,16 @@ async def test_recent_request_reply_scope_dedup_and_pending_isolation(setup_gall
         await service.save_config(row["file"], row["meaning"], row["tags"], {"status": "ready"})
         found = json.loads(await sender.tool_search_emoji("熟人互怼吐槽"))["candidates"]
         assert found[0]["image_id"] == row["file"] and found[0]["avoid"] == DETAILS["avoid"]
-        assert "不在可用图库" in await sender.tool_send_emoji(image_id="../escape")
         host.send_segments = AsyncMock()
-        assert "已发送" in await sender.tool_send_emoji(image_id=row["file"])
-        host.send_segments.assert_awaited_once()
+        assert "不要从图库发送" in await sender.tool_send_emoji(image_id=row["file"])
+        host.send_segments.assert_not_awaited()
+        send_token = set_ai_tool_context(AiToolContext(host=host, message=message("现在发个吐槽表情", image=False)))
+        try:
+            assert "不在可用图库" in await sender.tool_send_emoji(image_id="../escape")
+            assert "已发送" in await sender.tool_send_emoji(image_id=f"md5:{row['image_md5']}")
+            host.send_segments.assert_awaited_once()
+        finally:
+            reset_ai_tool_context(send_token)
     finally:
         reset_ai_tool_context(token)
 
@@ -163,10 +204,14 @@ async def test_collection_candidates_are_bound_to_request_and_do_not_guess(setup
     token = set_ai_tool_context(AiToolContext(host=host, message=requester))
     try:
         assert len(json.loads(await collector.list_recent_images())) == 1
-        assert "已收藏" in await collector.collect_emoji()
-        assert "已收藏" in await collector.collect_emoji()
+        number = hashlib.md5(image_bytes(), usedforsecurity=False).hexdigest()
+        first = await collector.collect_emoji()
+        assert "已收藏" in first and number in first
+        second = await collector.collect_emoji()
+        assert "未重复收藏" in second and number in second
         model.ainvoke.assert_awaited_once()
-        assert len((await service.list_emojis())["emojis"]) == 1
+        rows = (await service.list_emojis(keyword=number.upper()))["emojis"]
+        assert len(rows) == 1 and rows[0]["image_md5"] == number
         requester.group_id = 200
         assert json.loads(await collector.list_recent_images()) == []
         requester.group_id = 100
@@ -176,6 +221,57 @@ async def test_collection_candidates_are_bound_to_request_and_do_not_guess(setup
         assert len(requests) == 2
     finally:
         reset_ai_tool_context(token)
+
+
+async def test_legacy_image_is_reused_for_chat_and_admin_upload(setup_gallery):
+    from fastapi import UploadFile
+
+    from app.modules.qqbot.emoji.controller import upload_emoji_controller
+
+    collector, host, service, model, _ = setup_gallery
+    images = service._images_dir()
+    images.mkdir()
+    content = image_bytes()
+    (images / "legacy.png").write_bytes(content)  # 无配置、无哈希的历史图片
+    number = hashlib.md5(content, usedforsecurity=False).hexdigest()
+    token = set_ai_tool_context(AiToolContext(host=host, message=message("以后用这张")))
+    try:
+        result = await collector.collect_emoji()
+        assert "未重复收藏" in result and number in result
+    finally:
+        reset_ai_tool_context(token)
+    response = await upload_emoji_controller(None, UploadFile(file=io.BytesIO(content), filename="different-name.png"))
+    assert json.loads(response.body)["data"] == {"file": "legacy.png", "image_md5": number, "already_exists": True}
+    model.ainvoke.assert_not_awaited()
+    assert sorted(p.name for p in images.iterdir()) == ["legacy.png"]
+
+
+async def test_md5_collision_does_not_count_as_exact_duplicate(setup_gallery, monkeypatch):
+    from app.modules.qqbot.emoji import service as gallery_module
+
+    _, _, service, _, _ = setup_gallery
+    images = service._images_dir()
+    images.mkdir()
+    (images / "other.png").write_bytes(b"legacy image")
+    content = image_bytes()
+    number = hashlib.md5(content, usedforsecurity=False).hexdigest()
+    monkeypatch.setattr(gallery_module, "image_file_hashes", lambda path, **kwargs: (number, "f" * 64))
+    assert service.find_content(content) is None
+    _, duplicate = await service.save_collected_image(content, "新图", [], group_id=100, user_id=111)
+    assert duplicate is False
+    assert len(list(images.iterdir())) == 2
+
+
+async def test_locked_collection_recheck_keeps_first_record(setup_gallery):
+    _, _, service, _, _ = setup_gallery
+    content = image_bytes()
+    results = await asyncio.gather(*(
+        service.save_collected_image(content, f"用户{user}", [], group_id=100, user_id=user)
+        for user in (111, 222)
+    ))
+    assert sorted(duplicate for _, duplicate in results) == [False, True]
+    assert results[0][0] == results[1][0]
+    assert (await service.list_emojis())["total"] == 1
 
 
 async def test_quoted_old_image_is_read_back_and_collected(setup_gallery):

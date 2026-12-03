@@ -11,6 +11,7 @@ import asyncio
 import base64
 import hashlib
 import json
+from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 from typing import Any, ClassVar
@@ -41,6 +42,35 @@ _MIME_BY_EXT = {
     ".webp": "image/webp",
     ".bmp": "image/bmp",
 }
+
+
+def image_md5(content: bytes) -> str:
+    """稳定的展示编号；不将 MD5 用作安全或鉴权凭证。"""
+    return hashlib.md5(content, usedforsecurity=False).hexdigest()
+
+
+@lru_cache(maxsize=4096)
+def _cached_image_hashes(path: Path, signature: tuple[int, ...]) -> tuple[str, str]:
+    md5 = hashlib.md5(usedforsecurity=False)
+    sha256 = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(256 * 1024), b""):
+            md5.update(chunk)
+            sha256.update(chunk)
+    return md5.hexdigest(), sha256.hexdigest()
+
+
+def image_file_hashes(path: Path, *, size: int | None = None) -> tuple[str, str] | None:
+    """按当前文件状态计算并缓存编号，兼容没有哈希元数据的既有图片。"""
+    try:
+        if path.is_symlink() or not path.is_file():
+            return None
+        info = path.stat()
+        if size is not None and info.st_size != size:
+            return None
+        return _cached_image_hashes(path, (info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino))
+    except OSError:
+        return None
 
 
 class EmojiService:
@@ -109,6 +139,9 @@ class EmojiService:
         if images_dir.is_dir():
             files = sorted(p.name for p in images_dir.iterdir() if p.is_file() and p.suffix.lower() in _ALLOWED_EXTS)
 
+        keyword = keyword.strip().casefold()
+        number = keyword.removeprefix("md5:")
+        by_number = len(number) == 32 and all(c in "0123456789abcdef" for c in number)
         result: list[dict[str, Any]] = []
         for name in files:
             cfg = cfg_map.get(name, {})
@@ -123,7 +156,11 @@ class EmojiService:
                 continue
             if configured is not None and bool(meaning.strip()) != configured:
                 continue
-            if keyword.strip().casefold() not in " ".join([name, meaning, *tags, *(str(details[key]) for key in ("description", "ocr", "tone", "usage", "avoid"))]).casefold():
+            hashes = await asyncio.to_thread(image_file_hashes, images_dir / name) if by_number else None
+            if by_number:
+                if not hashes or hashes[0] != number:
+                    continue
+            elif keyword not in " ".join([name, meaning, *tags, *(str(details[key]) for key in ("description", "ocr", "tone", "usage", "avoid"))]).casefold():
                 continue
             result.append(
                 {
@@ -139,11 +176,18 @@ class EmojiService:
         total = len(result)
         result = result[(page_no - 1) * page_size : page_no * page_size]
         for item in result:
-            item["data_url"] = self._read_as_data_url(images_dir / item["file"])
+            path = images_dir / item["file"]
+            hashes = await asyncio.to_thread(image_file_hashes, path)
+            item["image_md5"] = hashes[0] if hashes else ""
+            item["data_url"] = self._read_as_data_url(path)
         return {"emojis": result, "total": total}
 
     async def collect_image(self, content: bytes, meaning: str, tags: list[str], *, group_id: int | None, user_id: int, overwrite: bool = True, metadata: dict | None = None) -> str:
-        """保存收集到的真实图片，按内容去重；与管理端共用锁和图库。"""
+        item, _ = await self.save_collected_image(content, meaning, tags, group_id=group_id, user_id=user_id, overwrite=overwrite, metadata=metadata)
+        return item["file"]
+
+    async def save_collected_image(self, content: bytes, meaning: str, tags: list[str], *, group_id: int | None, user_id: int, overwrite: bool = False, metadata: dict | None = None) -> tuple[dict, bool]:
+        """持锁复查后保存；返回条目以及是否复用了已有记录。"""
         if not content or len(content) > 5 * 1024 * 1024:
             raise CustomException(msg="图片为空或超过 5MB", code=RET.BAD_REQUEST.code)
         with Image.open(BytesIO(content)) as image:
@@ -157,9 +201,10 @@ class EmojiService:
         async with self._lock:
             config = self._read_config()
             emojis = config.setdefault("emojis", [])
-            existing = next((e for e in emojis if e.get("file") == filename), None)
-            if existing is not None and not overwrite and (self._images_dir() / filename).is_file():
-                return filename
+            duplicate = await asyncio.to_thread(self._find_content, content, emojis)
+            if duplicate is not None and (not overwrite or duplicate["file"] != filename):
+                return duplicate, True
+            existing = next((e for e in emojis if isinstance(e, dict) and e.get("file") == filename), None)
             if existing is None:
                 if sum(e.get("source") == "collected" for e in emojis) >= 1000:
                     raise CustomException(msg="已收集 1000 张表情，请在后台清理后继续收集")
@@ -167,11 +212,12 @@ class EmojiService:
                 emojis.append(existing)
             existing.update(meaning=meaning.strip()[:64], tags=[str(t).strip()[:32] for t in tags[:10] if str(t).strip()])
             existing.update(metadata or {"status": "pending"})
+            existing["image_md5"] = image_md5(content)
             images_dir = self._images_dir()
             images_dir.mkdir(parents=True, exist_ok=True)
             (images_dir / filename).write_bytes(content)
             self._write_config(config)
-        return filename
+        return dict(existing), False
 
     async def upload_image(self, file: UploadFile) -> dict[str, Any]:
         """上传表情包图片到 images/ 目录（校验类型与大小，重名覆盖）。"""
@@ -196,15 +242,19 @@ class EmojiService:
             images_dir.mkdir(parents=True, exist_ok=True)
             config = self._read_config()
             items = config.setdefault("emojis", [])
-            item = next((entry for entry in items if entry.get("file") == safe_name), None)
+            duplicate = await asyncio.to_thread(self._find_content, content, items)
+            if duplicate is not None:
+                return {"file": duplicate["file"], "image_md5": duplicate["image_md5"], "already_exists": True}
+            item = next((entry for entry in items if isinstance(entry, dict) and entry.get("file") == safe_name), None)
             if item is None:
                 item = {"file": safe_name, "source": "upload"}
                 items.append(item)
             item["status"] = "pending"
+            item["image_md5"] = image_md5(content)
             (images_dir / safe_name).write_bytes(content)
             self._write_config(config)
         logger.info("表情包图片已上传: {}", safe_name)
-        return {"file": safe_name}
+        return {"file": safe_name, "image_md5": item["image_md5"], "already_exists": False}
 
     async def save_config(self, file: str, meaning: str, tags: list[str], details: dict | None = None) -> None:
         """保存/更新一张表情包的含义配置（写 emojis.json）。"""
@@ -228,15 +278,30 @@ class EmojiService:
             self._write_config(config)
 
     def find_content(self, content: bytes) -> dict | None:
-        prefix = "collected_" + hashlib.sha256(content).hexdigest() + "."
-        return next((dict(item) for item in self._read_config().get("emojis", []) if str(item.get("file", "")).startswith(prefix) and (self._images_dir() / item["file"]).is_file()), None)
+        return self._find_content(content, self._read_config().get("emojis", []))
+
+    def _find_content(self, content: bytes, items: list) -> dict | None:
+        """从真实文件查重，兼容旧收藏、后台上传及未配置的旧图。"""
+        directory = self._images_dir()
+        if not directory.is_dir():
+            return None
+        md5, sha256 = image_md5(content), hashlib.sha256(content).hexdigest()
+        by_name = {item["file"]: item for item in items if isinstance(item, dict) and isinstance(item.get("file"), str)}
+        prefix = f"collected_{sha256}."
+        for path in sorted(directory.iterdir(), key=lambda p: (not p.name.startswith(prefix), p.name)):
+            if path.suffix.lower() not in _ALLOWED_EXTS:
+                continue
+            # MD5 只承担编号；SHA-256 也必须匹配，不因不同图片的 MD5 碰撞而去重。
+            if image_file_hashes(path, size=len(content)) == (md5, sha256):
+                return {**by_name.get(path.name, {}), "file": path.name, "image_md5": md5}
+        return None
 
     async def analyze_content(self, content: bytes, config: dict, *, ignore_file: str = "") -> dict:
         from .recognition import fingerprint, recognize_emoji
 
         details = await recognize_emoji(content, config)
         details["fingerprint"] = await asyncio.to_thread(fingerprint, content)
-        existing = self.find_content(content)
+        existing = await asyncio.to_thread(self.find_content, content)
         duplicates = [item for item in self._read_config().get("emojis", []) if item.get("fingerprint")
                       and item.get("file") not in {ignore_file, (existing or {}).get("file")}
                       and (int(item["fingerprint"], 16) ^ int(details["fingerprint"], 16)).bit_count() <= 3]

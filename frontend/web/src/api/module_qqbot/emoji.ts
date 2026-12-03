@@ -17,6 +17,8 @@ export interface EmojiDetails {
 export interface QqBotEmoji extends EmojiDetails {
   /** 文件名（插件 images/ 目录下） */
   file: string;
+  /** 原图内容的 MD5 编号 */
+  image_md5?: string;
   /** 表情含义（如：笑、疑问、生气） */
   meaning: string;
   /** 补充关键词标签 */
@@ -66,7 +68,7 @@ export const EmojiAPI = {
   uploadEmoji(file: File) {
     const formData = new FormData();
     formData.append("file", file);
-    return request<ApiResponse<{ file: string }>>({
+    return request<ApiResponse<{ file: string; image_md5: string; already_exists: boolean }>>({
       url: `${API_PATH}/emoji/upload`,
       method: "post",
       data: formData,

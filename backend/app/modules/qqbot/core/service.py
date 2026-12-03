@@ -75,6 +75,7 @@ from .base import (
     set_ai_tool_context,
 )
 from .constants import SYSTEM_AUTH
+from .emoji_intent import is_collection_request
 from .forward_input import forward_ids
 from .help_image import render_help_image
 from .history import ChatHistoryBuffer, summarize_segments
@@ -314,6 +315,10 @@ class QqBotService:
             self._pending_mentions.pop(pending_key, None)
             async with self._capture_command(message, text):
                 await self._send_help(message)
+            return
+        if is_collection_request(direct_message):
+            self._pending_mentions.pop(pending_key, None)
+            await self._handle_emoji_collection(direct_message)
             return
         if await self._handle_keyword(message, text):
             self._pending_mentions.pop(pending_key, None)
@@ -640,6 +645,33 @@ class QqBotService:
         if not self_id:
             return False
         return any(seg.type == "at" and str(seg.data.get("qq", "")) == self_id for seg in message.message)
+
+    async def _handle_emoji_collection(self, message: GroupMessage | PrivateMessage) -> None:
+        """明确收藏由框架绑定当前消息并走收集工具，不交给模型随机选图。"""
+        plugin = self.plugins.get("ai_emoji_collect")
+        tool = plugin.tools.get("collect_emoji") if plugin and plugin.enabled and plugin.as_tool else None
+        if tool is None:
+            await self._reply(message, "当前未开启表情包收藏，未保存也没有发送其他表情。")
+            return
+        ctx = AiToolContext(host=self, message=message)
+        token = set_ai_tool_context(ctx)
+        try:
+            reason = await self._guard_ai_tool("ai_emoji_collect")
+            if reason:
+                await self._reply(message, reason)
+                return
+            config = await self.get_ai_runtime_config()
+            if not config or not config.get("enabled") or not config.get("tools_enabled", True):
+                await self._reply(message, "当前 AI 或工具调用未启用，未收藏这张表情。")
+                return
+            _, collect = tool
+            result = await collect()
+        except Exception as exc:
+            logger.warning("表情收藏工具执行失败: message_id={} error={}", message.message_id, type(exc).__name__)
+            result = "未能完成这次收藏，请稍后重试。"
+        finally:
+            reset_ai_tool_context(token)
+        await self._reply(message, result)
 
     async def _handle_ai_chat(
         self, message: GroupMessage | PrivateMessage, text: str, *, direct_message: GroupMessage | PrivateMessage | None = None,

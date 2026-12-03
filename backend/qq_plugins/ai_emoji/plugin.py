@@ -11,6 +11,7 @@
 - 匹配：优先精确匹配 meaning，再模糊匹配 meaning/tags，命中多张则随机一张。
 """
 
+import asyncio
 import base64
 import json
 import random
@@ -21,6 +22,8 @@ from typing import Any
 
 from app.core.logger import logger
 from app.modules.qqbot.core.base import CommandContext, QQPlugin, ai_tool, command, get_ai_tool_context
+from app.modules.qqbot.core.emoji_intent import is_collection_request
+from app.modules.qqbot.emoji.service import image_file_hashes
 
 # 配置文件名 / 图片目录名 / 配置缓存失效时间（后台改动后最多几秒内生效）
 _CONFIG_FILE = "emojis.json"
@@ -73,7 +76,8 @@ class AiEmojiPlugin(QQPlugin):
     @ai_tool(
         name="send_emoji",
         description=(
-            "从管理员维护或用户明确请求收藏的可用图库发送表情。优先先用 search_emoji 按场景查找，读懂语气、适用/禁用场景后传 image_id 发送指定图片。"
+            "从可用图库发送表情。仅当用户要现在发送或适合主动互动时使用；收藏/以后用某张图不是发送请求。"
+            "用户给了图片 MD5 编号时直接传 image_id，不要按情绪另选；否则先用 search_emoji 按场景查找，核对语气和场景后指定图片。"
             "开心打招呼用开心，被逗乐用大笑，被调侃用委屈或生气，难过用哭泣，没听懂用疑惑，"
             "吐槽用无语，被夸用害羞，亲昵用喜欢，安慰用抱抱，鼓励用加油，道谢用谢谢，"
             "答应用收到，睡前用晚安，饿了用干饭，小骄傲用得意。"
@@ -85,10 +89,31 @@ class AiEmojiPlugin(QQPlugin):
         ctx = get_ai_tool_context()
         if ctx is None:
             return "该工具只能在 QQ 对话中调用"
+        if is_collection_request(ctx.direct_message):
+            return "本轮用户要收藏或以后使用指定图片，不要从图库发送其他表情。"
         if image_id:
-            item = next((row for row in self._load_emojis() if row["file"] == image_id), None)
+            rows = self._load_emojis()
+            number = image_id.strip().casefold().removeprefix("md5:")
+            item = next((row for row in rows if row["file"] == image_id), None)
+            if item is None and re.fullmatch(r"[0-9a-f]{32}", number):
+                matches = await asyncio.to_thread(self._match_md5, rows, number)
+                if len(matches) > 1:
+                    return "这个 MD5 编号匹配到不同图片，请用文件名精确指定。"
+                item = next(iter(matches.values()), None)
             return await self._send_item(ctx, item) if item else "该图片不在可用图库（可能待确认、已禁用或已删除），请重新搜索。"
         return await self._send_by_emotion(ctx, emotion)
+
+    def _match_md5(self, rows: list[dict[str, Any]], number: str) -> dict[str, dict[str, Any]]:
+        directory = self._base / _IMAGES_DIR
+        matches = {}
+        for row in rows:
+            path = directory / str(row["file"])
+            if not path.resolve().is_relative_to(directory.resolve()):
+                continue
+            hashes = image_file_hashes(path)
+            if hashes and hashes[0] == number:
+                matches.setdefault(hashes[1], row)
+        return matches
 
     @ai_tool(name="search_emoji", description="按当前聊天情绪、意图和场景搜索可用表情，返回最多5张具体图片编号、画面、文字、语气、适用和不适用场景。只选符合场景的一张，再调用 send_emoji(image_id=编号)。反讽和真诚夸奖不能混用；没有合适候选就用文字。")
     async def tool_search_emoji(self, query: str) -> str:
