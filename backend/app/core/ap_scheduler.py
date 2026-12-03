@@ -67,6 +67,9 @@ SCHEDULER_LOCK_TTL = 30  # 锁有效期（秒）；须大于续期间隔，否�
 SCHEDULER_RENEW_INTERVAL = 10  # 持有者续期间隔
 SCHEDULER_POLL_INTERVAL = 5  # 候选进程争抢间隔；越小接管越快，Redis 压力越大
 
+ERROR_LOG_CLEANUP_JOB_ID = "system:error_log_cleanup"
+_ERROR_LOG_CLEANUP_FUNC = "app.modules.monitor.error_log.service:run_error_log_cleanup"
+
 scheduler = AsyncIOScheduler()
 scheduler.configure(
     jobstores={
@@ -295,6 +298,20 @@ class SchedulerUtil:
         """本地启动调度器（幂等）。"""
         if scheduler.running:
             return
+        if settings.ERROR_LOG_RETENTION_DAYS > 0:
+            # 系统维护任务仅由调度主进程自动注册，不依赖 Redis 中的历史任务或节点种子。
+            scheduler.add_job(
+                _ERROR_LOG_CLEANUP_FUNC,
+                CronTrigger(hour=3, minute=15, timezone=scheduler.timezone),
+                id=ERROR_LOG_CLEANUP_JOB_ID,
+                name="错误日志保留清理",
+                jobstore="memory",
+                executor="default",
+                replace_existing=True,
+                coalesce=True,
+                max_instances=1,
+                misfire_grace_time=3600,
+            )
         scheduler.start()
         scheduler.add_listener(cls._dispatch_job_event, EVENT_ALL)
         scheduler.resume()
@@ -631,6 +648,13 @@ class SchedulerUtil:
         return str(args[1])
 
     @classmethod
+    def describe_job_schedulability(cls, job: Job) -> tuple[bool, str | None]:
+        """识别直接注册的系统任务；普通节点仍按其函数或代码块判定。"""
+        if getattr(job, "func_ref", None) == _ERROR_LOG_CLEANUP_FUNC:
+            return True, None
+        return cls.describe_schedulability(cls.job_code_block(job))
+
+    @classmethod
     def iter_unschedulable_jobs(cls) -> list[tuple[str, str, str]]:
         """列出调度器中「已注册但当前不可执行」的任务：[(job_id, job_name, reason)]。
 
@@ -641,7 +665,7 @@ class SchedulerUtil:
         """
         result: list[tuple[str, str, str]] = []
         for job in cls.get_jobs():
-            schedulable, reason = cls.describe_schedulability(cls.job_code_block(job))
+            schedulable, reason = cls.describe_job_schedulability(job)
             if not schedulable and reason:
                 result.append((str(job.id), str(job.name or ""), reason))
         return result

@@ -118,6 +118,7 @@ services:
       REDIS_ENABLE: "true"
       # 日志级别
       LOGGER_LEVEL: "${LOGGER_LEVEL:-INFO}"
+      ERROR_LOG_RETENTION_DAYS: "${ERROR_LOG_RETENTION_DAYS:-30}"
       # 信任反向代理（nginx）传来的 X-Forwarded-Proto/For：否则 prod 的
       # HTTPSRedirectMiddleware 会把 https 请求误判为 http 造成 301 循环。
       # 只信任应用网络子网（默认 10.255.178.0/24），不要用 "*"——否则客户端可伪造

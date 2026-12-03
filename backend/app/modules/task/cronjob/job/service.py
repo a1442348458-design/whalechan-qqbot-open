@@ -88,7 +88,7 @@ class JobService:
         jobs = SchedulerUtil.get_jobs()
         items: list[SchedulerJobSchema] = []
         for job in jobs:
-            schedulable, reason = SchedulerUtil.describe_schedulability(SchedulerUtil.job_code_block(job))
+            schedulable, reason = SchedulerUtil.describe_job_schedulability(job)
             items.append(
                 SchedulerJobSchema(
                     id=job.id,

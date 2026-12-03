@@ -156,6 +156,12 @@ uv run ruff check --watch
 
 安装更新后的依赖，重启后端自动应用新增字段迁移。回归测试：`python -m unittest discover -s tests -p test_chat_models.py` 与 `python -m unittest discover -s tests -p test_api_failover.py`。
 
+## 错误日志保留
+
+「监控管理 → 错误日志」中的数据库记录默认保留 30 天。后端调度器每天北京时间 03:15 分批删除过期记录，最多删除 50,000 条，超出的积压由后续任务处理。登录日志、操作日志和磁盘日志文件不受影响。
+
+原生部署在后端环境配置中设置 `ERROR_LOG_RETENTION_DAYS` 并重启后端；Docker 部署在 Compose 使用的 `.env` 中设置同名变量，再用 `docker compose up -d` 应用配置。设为 `0` 可关闭自动清理。不用在后台手动创建节点。
+
 ## 相关链接
 
 - **FastAPI 官方文档**: [https://fastapi.tiangolo.com/](https://fastapi.tiangolo.com/)

@@ -26,6 +26,7 @@ services:
       SERVER_PORT: "8001"
       DEBUG: "false"
       LOGGER_LEVEL: INFO
+      ERROR_LOG_RETENTION_DAYS: "${ERROR_LOG_RETENTION_DAYS:-30}"
       DATABASE_TYPE: sqlite
       DATABASE_NAME: /app/data/whalechan.db
       REDIS_HOST: redis
