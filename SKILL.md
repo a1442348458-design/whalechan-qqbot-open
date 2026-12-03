@@ -9,12 +9,14 @@ description: "FastapiAdmin full-stack dev guide: repo map, run/verify commands, 
 
 ## 0. 项目专属技能（涉及 QQ 机器人时先读）
 
-本仓库除本文件外还带两份**项目专属 skill**（随仓库入库，位于 `.agents/skills/`）：
+本仓库除本文件外还带四份**项目专属 skill**（随仓库入库，位于 `.agents/skills/`）：
 
 | Skill | 何时读 |
 | --- | --- |
 | [whale-chan-development-guide](.agents/skills/whale-chan-development-guide/SKILL.md) | 改后端业务模块 / QQ 机器人架构 / AI 提示词分层 / 定时任务 / 错误日志收集 / 前端页面 / 数据库迁移 |
 | [qqbot-plugin-development](.agents/skills/qqbot-plugin-development/SKILL.md) | 新建或修改 `backend/qq_plugins/` 下的插件（装饰器与钩子、`plugin.toml` 元数据、帮助图可见性、测试） |
+| [open-source-release](.agents/skills/open-source-release/SKILL.md) | 对外发版：同步 Gitee/GitHub 公开仓库、制作部署 ZIP 与镜像包、上传 Releases 并验收 |
+| [deploy-with-push](.agents/skills/deploy-with-push/SKILL.md) | 用户要求部署/上线时：先提交并推送代码到仓库，再更新云端并验证、回报 |
 
 `backend/qq_plugins/` 是**热加载插件目录**：新增一个含 `plugin.py` + `plugin.toml` 的目录即为一个插件，
 无需改框架代码；插件可用 `@command` / `@ai_tool` / `get_keywords`+`on_keyword` / `on_fallback` / `on_message`
