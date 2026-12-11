@@ -46,7 +46,7 @@ NapCat 上游仓库已结束发布，旧安装包或依赖的 QQ 下载链接可
 2. 从 [WhaleChan 下载页](https://github.com/a1442348458-design/whalechan-releases/releases) 下载两个文件并解压部署 ZIP。在**镜像包所在目录**打开 PowerShell，运行：
 
    ```powershell
-   docker load -i .\whalechan-images-3.0.0-rc.3.tar.gz
+   docker load -i .\whalechan-images-3.0.0-rc.4.tar.gz
    ```
 
 3. 打开**部署 ZIP 的解压目录**，双击 `start.cmd`。NapCat 跑在同一台 Windows 宿主机且监听 `3001` 时，填 `ws://host.docker.internal:3001`。如果是另一台机器，填第 1 步记下的可达地址。按需填写对应 Token，其他字段可跳过。
@@ -58,9 +58,9 @@ NapCat 上游仓库已结束发布，旧安装包或依赖的 QQ 下载链接可
 2. 从 [WhaleChan 下载页](https://github.com/a1442348458-design/whalechan-releases/releases) 下载两个文件。在下载目录执行：
 
    ```bash
-   docker load -i whalechan-images-3.0.0-rc.3.tar.gz
-   unzip whalechan-3.0.0-rc.3.zip
-   cd whalechan-3.0.0-rc.3
+   docker load -i whalechan-images-3.0.0-rc.4.tar.gz
+   unzip whalechan-3.0.0-rc.4.zip
+   cd whalechan-3.0.0-rc.4
    bash start.sh
    ```
 

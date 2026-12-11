@@ -5,6 +5,7 @@
 | 范围 | 来源、授权与状态 |
 | --- | --- |
 | FastapiAdmin 基础代码 | 上游以 MIT 发布。本仓库保留 [版权声明和许可正文](LICENSE)。[上游许可证](https://github.com/fastapiadmin/FastapiAdmin/blob/master/LICENSE) |
+| QQ 重新扫码辅助工具 | `zxing-cpp` 是识别 SnowLuma 二维码的本机可选依赖，按 [Apache-2.0](https://github.com/zxing-cpp/zxing-cpp/blob/master/LICENSE) 发布。部署 ZIP 和离线镜像不捆绑该依赖，也不包含 NapCat、SnowLuma 或 QQ 客户端二进制。 |
 | `image_transform/prompts/presets.json` | 含 shskjw 的手办工坊 Pro 提示词原文。仓库已有 [AGPL v3 正文](backend/qq_plugins/image_transform/prompts/LICENSE)和[来源说明](backend/qq_plugins/image_transform/README.md)。保留声明，并在确定发布方式前核对插件集成和网络服务的授权义务。[上游许可证](https://github.com/shskjw/astrbot_plugin_shoubanhua/blob/d9612aa723ea1b70720c9e05bee234825a2fb8df/LICENSE) |
 | `petpet/data/**` | 插件标注来源为 Dituon/petpet 6.2。上游程序和独立模板仓库都可查。帧图、角色素材、模板配置需按实际来源逐项核对，状态为待确认。[Petpet](https://github.com/Dituon/petpet) · [模板仓库](https://github.com/Dituon/petpet-templates) |
 | MiSans Bold | Petpet 与 Whale Says 各有一份字体。小米公开许可允许按条款使用字体，并限制再分发字体软件。公开包须排除这两份字体文件，或取得明确允许再分发的授权。替换时同时验证中文帮助图和插件图片。[MiSans 官方许可](https://hyperos.mi.com/font/en/download/) |
