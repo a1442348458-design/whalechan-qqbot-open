@@ -47,7 +47,7 @@ def draw_text_box(frame: Image.Image, text: str, box: list[int], font_path: str,
             break
         else:
             bounds = [draw.textbbox((0, 0), line or "国", font=font) for line in lines]
-            gap = max(2, font_size // 6)
+            gap = max(1, font_size // 6)
             heights = [b[3] - b[1] for b in bounds]
             total = sum(heights) + gap * (len(lines) - 1)
             if total > height:
