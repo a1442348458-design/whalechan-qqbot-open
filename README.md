@@ -16,9 +16,9 @@ WhaleChan 是可自托管的 QQ 机器人，带 Web 管理后台。它支持命�
 
 ## 部署
 
-NapCat 负责登录 QQ 和收发消息。WhaleChan 通过正向 WebSocket 连接 NapCat，负责命令、插件和 AI。
+NapCat 或 SnowLuma 负责连接 QQ 和收发消息。WhaleChan 通过 OneBot 11 正向 WebSocket 主动连接协议端，负责命令、插件和 AI。
 
-1. 安装 NapCat 社区版，在 WebUI 创建 **WebSocket 服务器（正向 WS）**，记下地址和 Token。[NapCat 设置](docker/release/README.md#1-部署-napcat)
+1. 任选一个协议端，启用 **WebSocket 服务器（正向 WS）**，记下地址和 Token。[NapCat 设置](docker/release/README.md#1-部署-napcat) · [SnowLuma 设置](backend/README.md#接入-snowluma)
 2. 按需部署 Gemini 和 Pixiv 共用的 Netlify 反代。[可选反代配置](docker/release/README.md#2-可选在自己的-netlify-部署-gemini-和-pixiv-反代)
 3. 按系统选择安装流程。[Windows 部署](docker/release/README.md#windows-部署) · [Linux 部署](docker/release/README.md#linux-部署)
 4. 登录后台，用另一个 QQ 发送 `#帮助`。[连接验收](docker/release/README.md#4-验证-qq-能收发消息)
@@ -64,7 +64,7 @@ NapCat 负责登录 QQ 和收发消息。WhaleChan 通过正向 WebSocket 连接
 
 两种接入方式选一种。修改 `backend/env/.env.dev` 后重启后端。
 
-- **NapCat / OneBot 11** · 在 NapCat 启用正向 WebSocket 服务。后端设置 `QQBOT_ENABLED=true`、`MESSAGE_TRANSPORT=onebot`、`MESSAGE_WS_ENABLED=true`，并填写 `MESSAGE_WS_URL` 和对应的 `MESSAGE_WS_ACCESS_TOKEN`。两者在同一台机器时可使用环回地址，例如 `ws://127.0.0.1:3001`。
+- **OneBot 11（NapCat / SnowLuma）** · 在协议端启用正向 WebSocket 服务。后端设置 `QQBOT_ENABLED=true`、`MESSAGE_TRANSPORT=onebot`、`MESSAGE_WS_ENABLED=true`，并填写 `MESSAGE_WS_URL` 和对应的 `MESSAGE_WS_ACCESS_TOKEN`。
 - **QQ 官方机器人** · 设置 `QQBOT_ENABLED=true` 和 `MESSAGE_TRANSPORT=qq_official`，提供 AppID 和 AppSecret，并配置公网 HTTPS 回调。官方适配支持私聊和群内 @ 的被动回复。定时主动推送、群历史查询和合并转发使用 NapCat 接入。 [QQ 官方机器人接入](backend/README.md#接入-qq-官方机器人)
 
 连接后，在私聊发送 `#帮助`，或在群里发送 `@机器人 #帮助`。需要 AI 对话时，再配置模型服务。环境模板默认关闭 QQ 自动连接、消息入库和消息日志；启用收集或外部 AI 功能前，请确认部署实例如何处理群聊内容和附件。API Key、机器人令牌和私有连接配置应保存在后端本地环境或部署密钥中，`VITE_*` 配置会进入浏览器构建。

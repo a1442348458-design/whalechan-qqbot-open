@@ -6,7 +6,7 @@ NapCat 登录 QQ，负责收发消息。WhaleChan 作为 WebSocket 客户端，�
 QQ ←→ NapCat（WebSocket 服务器）←→ WhaleChan（WebSocket 客户端）
 ```
 
-先完成 [NapCat 设置](#1-部署-napcat)，再按需完成 [Netlify 反代](#2-可选在自己的-netlify-部署-gemini-和-pixiv-反代)，最后选择安装路线：
+先完成 [NapCat 设置](#1-部署-napcat) 或按 [SnowLuma 文档的第三步](https://docs.yuelibot.org/manual/adapters/snowluma/#第三步建一个正向-websocket-服务端) 建立正向 WebSocket（`wsServers`、`Universal`、`array`），再按需完成 [Netlify 反代](#2-可选在自己的-netlify-部署-gemini-和-pixiv-反代)，最后选择安装路线。使用 SnowLuma 时，下文填写 NapCat 地址和 Token 的地方改填 SnowLuma 正向 WebSocket 的地址和 `accessToken`；确保监听地址和端口对 WhaleChan 容器可达。
 
 - [Windows 部署](#windows-部署)适合在自己的 Windows 电脑上启动，使用 Docker Desktop，双击 `start.cmd`。
 - [Linux 部署](#linux-部署)适合云服务器或 Linux 主机，使用 Docker Compose，运行 `bash start.sh`。

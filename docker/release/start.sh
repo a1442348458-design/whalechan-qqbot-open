@@ -30,8 +30,8 @@ if [[ ! -e .env ]]; then
     ws_token=${MESSAGE_WS_ACCESS_TOKEN:-}
     if [[ -t 0 && "${WHALECHAN_NONINTERACTIVE:-}" != 1 ]]; then
         while [[ ! "$ws_url" =~ $ws_pattern ]]; do
-            if ! read -r -p 'NapCat forward WebSocket URL (required, e.g. ws://napcat-host:3001): ' ws_url; then
-                echo 'NapCat WebSocket URL is required.' >&2
+            if ! read -r -p 'OneBot forward WebSocket URL (NapCat or SnowLuma, e.g. ws://napcat-host:3001): ' ws_url; then
+                echo 'OneBot WebSocket URL is required.' >&2
                 exit 1
             fi
             if [[ ! "$ws_url" =~ $ws_pattern ]]; then
@@ -39,7 +39,7 @@ if [[ ! -e .env ]]; then
             fi
         done
         if [[ -z "$ws_token" ]]; then
-            read -r -s -p 'NapCat access token (Enter if unset): ' ws_token || ws_token=
+            read -r -s -p 'OneBot WebSocket access token (Enter if unset): ' ws_token || ws_token=
             printf '\n'
         fi
         read -r -p 'Configure optional settings now? [y/N] ' configure || configure=
@@ -80,7 +80,7 @@ if [[ ! -e .env ]]; then
         fi
     fi
     if [[ ! "$ws_url" =~ $ws_pattern ]]; then
-        echo 'Set MESSAGE_WS_URL to a valid NapCat ws:// or wss:// address before unattended first deployment.' >&2
+        echo 'Set MESSAGE_WS_URL to a valid OneBot ws:// or wss:// address before unattended first deployment.' >&2
         exit 1
     fi
     set_optional MESSAGE_WS_URL "$ws_url"

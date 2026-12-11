@@ -55,7 +55,7 @@ You need Python 3.12, uv, Node.js 20.19 or newer, pnpm 9.15.3, and Redis. The qu
 
 Choose one transport. Edit `backend/env/.env.dev` and restart the backend.
 
-- **NapCat / OneBot 11.** Enable NapCat's forward WebSocket server. Set `QQBOT_ENABLED=true`, `MESSAGE_TRANSPORT=onebot`, and `MESSAGE_WS_ENABLED=true` in the backend, then fill in `MESSAGE_WS_URL` and the matching `MESSAGE_WS_ACCESS_TOKEN`. When both services run on the same machine, use a loopback address such as `ws://127.0.0.1:3001`.
+- **OneBot 11 (NapCat / SnowLuma).** Enable the protocol server's forward WebSocket. Set `QQBOT_ENABLED=true`, `MESSAGE_TRANSPORT=onebot`, and `MESSAGE_WS_ENABLED=true` in the backend, then fill in `MESSAGE_WS_URL` and the matching `MESSAGE_WS_ACCESS_TOKEN`. For SnowLuma, select the Universal role and array message format. [SnowLuma setup](backend/README.md#接入-snowluma)
 - **Official QQ Bot.** Set `QQBOT_ENABLED=true` and `MESSAGE_TRANSPORT=qq_official`, enter the AppID and AppSecret, and configure a public HTTPS callback. This transport supports replies to direct messages and group mentions. Scheduled outbound messages, group history queries, and merged forwards use NapCat. [Official QQ setup in the backend guide](backend/README.md#接入-qq-官方机器人)
 
 Once connected, send `#帮助` in a direct message or mention the bot with `#帮助` in a group. Configure a model provider if you want AI chat. The sample configuration disables automatic QQ connections, message storage, and message logs. Before enabling message collection or external AI features, review how your deployment handles chat messages and attachments. Store API keys, bot tokens, and private connection settings on the backend. `VITE_*` settings are included in the browser build.

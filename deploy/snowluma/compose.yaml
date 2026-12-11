@@ -1,0 +1,41 @@
+name: whalechan-snowluma
+
+services:
+  snowluma:
+    image: whalechan-snowluma:v2.4.2
+    pull_policy: never
+    restart: unless-stopped
+    shm_size: 1g
+    mem_limit: 1536m
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 1048576
+    # SnowLuma 的 Linux QQ 集成要求；权限只授给此独立容器。
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp=unconfined
+    environment:
+      TZ: Asia/Shanghai
+      SNOWLUMA_WEBUI_HOST: 0.0.0.0
+      SNOWLUMA_WEBUI_PORT: "5099"
+      SNOWLUMA_QQ_FLAGS: "--disable-gpu --disable-software-rasterizer --disable-gpu-compositing"
+    ports:
+      - "127.0.0.1:15099:5099" # WebUI，经 SSH 隧道访问
+      - "127.0.0.1:16081:6081" # noVNC，经 SSH 隧道扫码
+      - "127.0.0.1:18095:8095" # OneBot WS，供同机原生 WhaleChan 后续切换
+    volumes:
+      - gateway-data:/app/data
+      - qq-config:/app/.config
+      - qq-data:/app/.local/share
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  gateway-data:
+  qq-config:
+  qq-data:

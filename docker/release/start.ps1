@@ -44,13 +44,13 @@ try {
         $wsToken = $env:MESSAGE_WS_ACCESS_TOKEN
         if (-not [Console]::IsInputRedirected -and $env:WHALECHAN_NONINTERACTIVE -ne '1') {
             while ($wsUrl -cnotmatch $wsPattern) {
-                $wsUrl = Read-Host 'NapCat forward WebSocket URL (required, e.g. ws://host.docker.internal:3001)'
-                if ($null -eq $wsUrl) { throw 'NapCat WebSocket URL is required.' }
+                $wsUrl = Read-Host 'OneBot forward WebSocket URL (NapCat or SnowLuma, e.g. ws://host.docker.internal:3001)'
+                if ($null -eq $wsUrl) { throw 'OneBot WebSocket URL is required.' }
                 if ($wsUrl -cnotmatch $wsPattern) {
                     Write-Host 'Enter a ws:// or wss:// URL with a host, without credentials or a query string.'
                 }
             }
-            if (-not $wsToken) { $wsToken = Read-SetupSecret 'NapCat access token (Enter if unset)' }
+            if (-not $wsToken) { $wsToken = Read-SetupSecret 'OneBot WebSocket access token (Enter if unset)' }
             if ((Read-Host 'Configure optional settings now? [y/N]') -eq 'y') {
                 $owner = Read-Host 'Owner QQ (Enter to skip)'
                 if ($owner -and $owner -notmatch '^[1-9][0-9]{0,14}$') {
@@ -90,7 +90,7 @@ try {
             }
         }
         if ($wsUrl -cnotmatch $wsPattern) {
-            throw 'Set MESSAGE_WS_URL to a valid NapCat ws:// or wss:// address before unattended first deployment.'
+            throw 'Set MESSAGE_WS_URL to a valid OneBot ws:// or wss:// address before unattended first deployment.'
         }
         Set-OptionalValue $setup MESSAGE_WS_URL $wsUrl
         Set-OptionalValue $setup MESSAGE_WS_ACCESS_TOKEN $wsToken

@@ -75,9 +75,30 @@ modules/<模块>/<子域>/
 
 按 [项目快速启动](../README.md#本地启动) 配置 SQLite、Redis、实例密钥和首次管理员口令。首次启动会自动建表、标记迁移版本并导入基础数据。已有用户的实例在启动时会保留现有账号。
 
+### 接入 SnowLuma
+
+SnowLuma 和 NapCat 都可作为 OneBot 11 协议端。WhaleChan 复用现有的正向 WebSocket 客户端，不需要安装月璃的 SnowLuma 插件，也无需新增接入类型。
+
+1. 在 SnowLuma 登录机器人 QQ，打开 **OneBot 网络配置**，新增并启用正向 WebSocket 服务端（`wsServers`，不是 `wsClients`）。
+2. 角色选 `Universal`（同时收事件、发动作），消息格式选 `array`（字段名可能是 `messageFormat` 或 `messagePostFormat`），路径填 `/`，端口示例为 `8095`。同机裸进程可监听 `127.0.0.1`。详见 [SnowLuma 服务端配置](https://docs.yuelibot.org/manual/adapters/snowluma/#第三步建一个正向-websocket-服务端)。
+3. 本地开发修改后端 `env/.env.dev`，Docker 部署修改部署目录的 `.env`：
+
+   ```dotenv
+   QQBOT_ENABLED=true
+   MESSAGE_TRANSPORT=onebot
+   MESSAGE_WS_ENABLED=true
+   MESSAGE_WS_URL=ws://127.0.0.1:8095/
+   MESSAGE_WS_ACCESS_TOKEN=
+   ```
+
+   把 SnowLuma 此服务端的 `accessToken` 填入 `MESSAGE_WS_ACCESS_TOKEN`，未设令牌才留空。不要填 SnowLuma 管理面板的密码、地址或端口。若 WhaleChan 在 Docker 内，`127.0.0.1` 指容器自己：请改用容器可达的地址（例如 Docker Desktop 的 `ws://host.docker.internal:8095/`），并确认 SnowLuma 监听在 Docker 可访问的接口上。不要将未鉴权的 OneBot 端口暴露到公网。
+4. 重启 WhaleChan 后端；用 Docker 部署时按原 Compose 配置重新启动并应用环境变量。确认后台已连接，再用另一个 QQ 私聊发送 `#帮助`；群聊可用 `@机器人 #帮助` 测试。
+
+私聊和群聊基础消息走 OneBot 11。群历史、合并转发和部分插件使用的扩展动作，不保证与 NapCat 的参数、返回结果和行为完全一致。
+
 ### 接入 QQ 官方机器人
 
-在后端环境文件或 Docker 部署的 `.env` 中配置下列变量。每个实例选择一种消息接入方式，默认值 `onebot` 用于 NapCat。
+在后端环境文件或 Docker 部署的 `.env` 中配置下列变量。每个实例选择一种消息接入方式，默认值 `onebot` 用于 NapCat 或 SnowLuma 等 OneBot 协议端。
 
 ```dotenv
 MESSAGE_TRANSPORT=qq_official
