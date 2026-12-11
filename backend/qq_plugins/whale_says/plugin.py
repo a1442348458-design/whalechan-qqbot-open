@@ -11,6 +11,18 @@ from app.modules.qqbot.core.base import CommandContext, MessageSourceContext, QQ
 from app.modules.qqbot.core.text_box import draw_text_box
 
 
+def _font_path(data: Path) -> str:
+    for path in (
+        data / "MiSans-Bold.ttf",
+        Path("C:/Windows/Fonts/msyhbd.ttc"),
+        Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"),
+        Path("/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc"),
+    ):
+        if path.is_file():
+            return str(path)
+    raise ValueError("缺少中文字体，请安装 Noto Sans CJK 后重试")
+
+
 class WhaleSaysPlugin(QQPlugin):
     keyword_prefixes = ("鲸鱼说",)
 
@@ -18,7 +30,7 @@ class WhaleSaysPlugin(QQPlugin):
         data = Path(self.context.plugin_dir) / "data"
         with Image.open(data / "blank.png") as source:
             frame = source.convert("RGBA")
-        draw_text_box(frame, text, [145, 180, 488, 238], str(data / "MiSans-Bold.ttf"), 88, "#25264f")
+        draw_text_box(frame, text, [145, 180, 488, 238], _font_path(data), 88, "#25264f")
         output = io.BytesIO()
         frame.save(output, format="PNG")
         return output.getvalue()

@@ -18,3 +18,7 @@ backend/**/*.db
 backend/**/*.sqlite*
 backend/**/*.log
 backend/audit-*.md
+backend/qq_plugins/petpet/data/fonts/MiSans-Bold.ttf
+backend/qq_plugins/petpet/data/fonts/Aller-Bold.ttf
+backend/qq_plugins/petpet/data/fonts/Handel-Gothic.ttf
+backend/qq_plugins/whale_says/data/MiSans-Bold.ttf

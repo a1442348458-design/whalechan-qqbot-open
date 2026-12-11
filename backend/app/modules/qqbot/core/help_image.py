@@ -41,11 +41,7 @@ _FONT_CANDIDATES = [
 # 该路径真实存在，会排在自带中文字体之前被优先命中，导致中文渲染成方块/乱码
 # （Docker slim 镜像里没有 /usr/share/fonts 故不复现）。
 
-# 仓库自带的中文字体（随 backend 一起打进镜像，Linux 容器内必然存在）：
-#   backend/qq_plugins/petpet/data/fonts/MiSans-Bold.ttf
-# Linux 精简镜像默认不含任何字体（连 /usr/share/fonts 都没有），若只探测系统字体
-# 会全部落空并回退到 ImageFont.load_default()——该内置字体没有中文字形，
-# 中文会被渲染成方块/乱码（Windows 因有 msyh 而正常，故只在 Linux 复现）。
+# 私有部署可自备 MiSans；公开镜像安装 Noto Sans CJK，不捆绑 MiSans。
 _BUNDLED_FONT = (
     Path(__file__).resolve().parents[4] / "qq_plugins" / "petpet" / "data" / "fonts" / "MiSans-Bold.ttf"
 )
