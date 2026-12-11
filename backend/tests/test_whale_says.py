@@ -20,7 +20,11 @@ from qq_plugins.whale_says.plugin import WhaleSaysPlugin, _font_path
 PLUGIN_DIR = Path(__file__).resolve().parents[1] / "qq_plugins" / "whale_says"
 
 
-@pytest.mark.parametrize("text", ["呵。", "你要不要听听自己在说什么", "啊" * 500, "Hello 123 " * 25, "第一句\n第二句\n第三句"])
+@pytest.mark.parametrize(
+    "text",
+    ["呵。", "你要不要听听自己在说什么", "啊" * 500, "Hello 123 " * 25, "第一句\n第二句\n第三句"],
+    ids=["short", "chinese", "max-length", "mixed", "multiline"],
+)
 def test_text_stays_inside_safe_box(text):
     frame = Image.new("RGBA", (1080, 1080), "white")
     before = frame.copy()

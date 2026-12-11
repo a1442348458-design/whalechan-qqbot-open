@@ -26,7 +26,7 @@ def draw_text_box(frame: Image.Image, text: str, box: list[int], font_path: str,
         raise ValueError("文字过长，请缩短到 500 字以内")
     layer = Image.new("RGBA", (width, height))
     draw = ImageDraw.Draw(layer)
-    for font_size in range(size, 11, -1):
+    for font_size in range(size, 10, -1):
         font = ImageFont.truetype(font_path, font_size)
         lines = []
         for paragraph in text.split("\n"):
