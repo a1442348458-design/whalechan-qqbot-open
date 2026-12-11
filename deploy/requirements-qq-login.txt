@@ -1,0 +1,2 @@
+# 仅 Windows 扫码辅助用，不进入 WhaleChan 生产依赖。
+zxing-cpp==3.2.2

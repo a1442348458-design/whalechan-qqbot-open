@@ -1,5 +1,14 @@
 # 部署与更新说明
 
+## QQ 掉线后重新扫码
+
+在 Windows 双击项目根目录的 [重新登录QQ.bat](../重新登录QQ.bat)，选择云端 **SnowLuma**、云端 **NapCat** 或本机 **NapCat**。脚本只读取已经显示或由协议端提供的 QQ 登录码，在本机窗口显示，不会注销账号、重启协议端或切换 WhaleChan。
+
+- **SnowLuma**：沿用已有的 SSH 部署密钥和主机指纹。云端容器须已在 QQ 扫码页；脚本识别 QQ 登录小窗口里的登录码。若停在快捷登录页、二维码过期或布局无法识别，点「打开原登录界面」经 SSH 进入 noVNC，在原窗口切到扫码或刷新，再回脚本点「获取二维码」。二维码识别需要本机 `zxing-cpp`：在项目根目录可执行 `uv pip install --python backend/.venv/Scripts/python.exe -r deploy/requirements-qq-login.txt`。缺少组件也可使用 noVNC。
+- **NapCat**：点击「获取二维码」后在本机窗口输入 **WebUI 令牌**，不是 OneBot 的访问令牌。如果没有可用二维码，到原 WebUI 的 QQ 登录页刷新。令牌、会话凭据和二维码都不写入文件或日志。
+
+默认使用现有部署的 noVNC 端口 `16081` 和 NapCat WebUI 端口 `6099`，可分别通过 `SNOWLUMA_VNC_PORT`、`NAPCAT_WEBUI_PORT` 修改。SnowLuma Compose 目录可由 `SNOWLUMA_COMPOSE_DIR` 指定（默认 `/opt/whalechan-snowluma`）。云端入口要求主机已记录于 `FA_KNOWN_HOSTS` 或默认 `deploy/known_hosts`，不会添加或绕过主机指纹。需要使用浏览器时请保持扫码窗口打开，以维持本地 SSH 隧道。
+
 ## 自建服务器的一键更新（原生 Python 部署）
 
 运行更新脚本前设置 `FA_HOST` 为你的服务器地址。下文使用示例地址。
