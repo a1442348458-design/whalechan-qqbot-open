@@ -3,7 +3,7 @@
 设计约定：
 - HTTP 语义只由 ``RET.code → HTTP status``（``core/exceptions.py`` 的映射表）决定；
 - 业务代码只传 ``code``；意外异常不在业务代码里包装，交给全局处理器映射为 5xx；
-- 除 ``core/exceptions.py``（映射表与逃生口）外，``app/`` 下不得再出现 ``status_code=`` 传参。
+- 除全局映射、路由声明和外部协议的空回调响应外，业务代码不得直接指定 HTTP 状态。
 
 本文件既锁语义（400/401/403/404/500），也加静态护栏防回潮。
 """
@@ -24,9 +24,12 @@ from app.core.logger import logger
 _APP_DIR = pathlib.Path(__file__).resolve().parent.parent / "app"
 _EXCEPTIONS_FILE = _APP_DIR / "core" / "exceptions.py"
 _STATUS_KWARG = "status_code="
-# 唯一允许的例外：FastAPI 路由装饰器的框架参数（如 @Router.post(..., status_code=201)），
+# FastAPI 路由装饰器的框架参数（如 @Router.post(..., status_code=201)）
 # 与「业务错误码 → HTTP 语义」无关；去掉它会改变创建类接口的 HTTP 语义（201→200），故白名单放行。
 _ROUTE_DECORATOR_LINE = re.compile(r"^\s*@\w+\.(get|post|put|patch|delete|head|options)\(")
+# QQ 开放平台直接消费 HTTP 回调的确认状态，不使用后台 JSON 业务响应。
+_OFFICIAL_CALLBACK = _APP_DIR / "modules" / "message" / "qq_official" / "controller.py"
+_EMPTY_CALLBACK_RESPONSE = re.compile(r"^\s*return Response\(status_code=(?:400|403|404|413|503)\)$")
 
 
 # ── 1) 静态护栏：业务代码不得显式传 status_code ───────────────────────────────
@@ -45,6 +48,8 @@ def test_no_explicit_status_code_in_business_code() -> None:
             record = f"{path.relative_to(_APP_DIR.parent)}:{lineno}: {line.strip()[:120]}"
             if _ROUTE_DECORATOR_LINE.match(line):
                 allowed.append(record)  # FastAPI 路由装饰器参数（框架语义，非业务错误码）
+                continue
+            if path == _OFFICIAL_CALLBACK and _EMPTY_CALLBACK_RESPONSE.fullmatch(line):
                 continue
             violations.append(record)
     assert violations == [], f"业务代码出现显式 status_code 传参（应改为 code=... 或 CustomException.internal）：{violations}"

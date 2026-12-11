@@ -27,7 +27,10 @@ async def test_automatic_threshold_and_manual_exception(days, count, automatic, 
     plugin._render = Mock(return_value=b"report")
     if cached:
         plugin._report_cache[f"100:{days}"] = (monotonic(), b"cached")
-    ctx = SimpleNamespace(group_id=100, message=SimpleNamespace(message_id=0 if automatic else 123), reply=AsyncMock(), reply_segments=AsyncMock())
+    ctx = SimpleNamespace(
+        is_group=True, group_id=100, message=SimpleNamespace(message_id=0 if automatic else 123),
+        reply=AsyncMock(), reply_segments=AsyncMock(),
+    )
     result = await plugin._build_and_send(ctx, days=days)
     assert ctx.reply_segments.await_count == int(send)
     assert plugin._render.call_count == int(send and not cached)

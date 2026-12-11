@@ -30,6 +30,8 @@ def data_url(data: bytes, mime: str) -> str:
 async def qq_avatar_preview(qq: int) -> dict[str, str]:
     try:
         image = await renderer()._fetch_avatar(qq)
+    except CustomException:
+        raise
     except Exception as exc:
         raise CustomException(msg="获取 QQ 头像失败，请检查 QQ 号后重试") from exc
 
@@ -87,6 +89,8 @@ def render_preview(template: str, from_content: bytes | None, to_content: bytes 
     to_img = decode_avatar(to_content if to_content is not None else default_avatar_path("to").read_bytes())
     try:
         result = plugin._render(key, from_img, to_img, text.split(), {"from": from_name, "to": to_name, "group": "测试群"})
+    except CustomException:
+        raise
     except Exception:
         from app.core.logger import logger
 

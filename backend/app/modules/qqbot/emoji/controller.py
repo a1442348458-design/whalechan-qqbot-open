@@ -79,6 +79,8 @@ async def analyze_emoji_controller(
 
     try:
         result = await EmojiService.instance().reanalyze(data.file, await QqBotService.instance().get_ai_runtime_config())
+    except CustomException:
+        raise
     except Exception as exc:
         from app.core.logger import logger
 
