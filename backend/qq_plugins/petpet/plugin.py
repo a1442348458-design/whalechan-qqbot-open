@@ -48,7 +48,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from app.core.logger import logger
 from app.modules.qqbot.core.base import CommandContext, MessageSourceContext, QQPlugin, ai_tool, command, get_ai_tool_context
-from app.modules.qqbot.core.text_box import draw_text_box
+from app.modules.qqbot.core.text_box import draw_text_box, system_bold_cjk_font
 
 from .metadata import load_metadata
 
@@ -420,6 +420,9 @@ class PetpetPlugin(QQPlugin):
             for f in fonts_dir.glob("*.ttf"):
                 self._font_paths[f.name] = str(f)
                 self._font_paths[f.stem] = str(f)
+        # 模板仍可使用原字体名；公开包回退到与独立「鲸鱼说」相同的粗体。
+        if bold_font := system_bold_cjk_font():
+            self._font_paths.setdefault("MiSans-Bold.ttf", bold_font)
         for path in _SYSTEM_FONTS:
             if Path(path).exists():
                 self._font_paths.setdefault("default", path)

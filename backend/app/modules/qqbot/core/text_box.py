@@ -1,6 +1,20 @@
 """在固定安全区域内换行、缩放并居中绘制表情文字。"""
 
+from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
+
+
+def system_bold_cjk_font() -> str | None:
+    """返回本机可用的粗体中文字体，供两条「鲸鱼说」入口共用。"""
+    for path in (
+        "C:/Windows/Fonts/msyhbd.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+    ):
+        if Path(path).is_file():
+            return path
+    return None
 
 
 def draw_text_box(frame: Image.Image, text: str, box: list[int], font_path: str, size: int, color: str) -> Image.Image:

@@ -8,18 +8,15 @@ from pathlib import Path
 from PIL import Image
 
 from app.modules.qqbot.core.base import CommandContext, MessageSourceContext, QQPlugin, ai_tool, get_ai_tool_context
-from app.modules.qqbot.core.text_box import draw_text_box
+from app.modules.qqbot.core.text_box import draw_text_box, system_bold_cjk_font
 
 
 def _font_path(data: Path) -> str:
-    for path in (
-        data / "MiSans-Bold.ttf",
-        Path("C:/Windows/Fonts/msyhbd.ttc"),
-        Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"),
-        Path("/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc"),
-    ):
-        if path.is_file():
-            return str(path)
+    bundled = data / "MiSans-Bold.ttf"
+    if bundled.is_file():
+        return str(bundled)
+    if path := system_bold_cjk_font():
+        return path
     raise ValueError("缺少中文字体，请安装 Noto Sans CJK 后重试")
 
 

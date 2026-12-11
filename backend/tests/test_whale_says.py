@@ -15,7 +15,7 @@ from PIL import Image, ImageChops
 from app.modules.qqbot.core.base import reset_ai_tool_context, set_ai_tool_context
 from app.modules.qqbot.core.text_box import draw_text_box
 from app.modules.qqbot.petpet.service import renderer
-from qq_plugins.whale_says.plugin import WhaleSaysPlugin
+from qq_plugins.whale_says.plugin import WhaleSaysPlugin, _font_path
 
 PLUGIN_DIR = Path(__file__).resolve().parents[1] / "qq_plugins" / "whale_says"
 
@@ -24,7 +24,7 @@ PLUGIN_DIR = Path(__file__).resolve().parents[1] / "qq_plugins" / "whale_says"
 def test_text_stays_inside_safe_box(text):
     frame = Image.new("RGBA", (1080, 1080), "white")
     before = frame.copy()
-    draw_text_box(frame, text, [125, 155, 420, 205], str(PLUGIN_DIR / "data" / "MiSans-Bold.ttf"), 76, "#25264f")
+    draw_text_box(frame, text, [125, 155, 420, 205], _font_path(PLUGIN_DIR / "data"), 76, "#25264f")
     bounds = ImageChops.difference(frame.convert("RGB"), before.convert("RGB")).getbbox()
     assert bounds is not None
     assert bounds[0] >= 125 and bounds[1] >= 155 and bounds[2] <= 545 and bounds[3] <= 360
@@ -34,7 +34,7 @@ def test_unfit_text_is_rejected():
     frame = Image.new("RGBA", (1080, 1080))
     for text in ["啊" * 501, "啊\n" * 200]:
         with pytest.raises(ValueError):
-            draw_text_box(frame, text, [125, 155, 420, 205], str(PLUGIN_DIR / "data" / "MiSans-Bold.ttf"), 76, "#25264f")
+            draw_text_box(frame, text, [125, 155, 420, 205], _font_path(PLUGIN_DIR / "data"), 76, "#25264f")
 
 
 def test_real_template_keeps_illustration_and_matches_petpet():
